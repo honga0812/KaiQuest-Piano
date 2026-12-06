@@ -29,7 +29,7 @@ export const ExplorerKaiSvg: React.FC<CharacterSvgProps> = ({
       style={{ width: dim, height: dim }}
     >
       <img
-        src={`/images/kai/kai_${portrait}.png`}
+        src={`${import.meta.env.BASE_URL}images/kai/kai_${portrait}.png`}
         alt="Kai 音樂廳指揮家"
         className="h-full w-full object-cover object-top"
         draggable={false}

@@ -11,7 +11,7 @@ export interface SampleLoadProgress {
   coreReady: boolean;
 }
 
-const BASE_PATH = '/samples/piano/';
+const BASE_PATH = `${import.meta.env.BASE_URL}samples/piano/`;
 
 export const PIANO_SAMPLE_ENTRIES: PianoSampleEntry[] = [
   { midi: 21, note: 'A0', file: 'A0.mp3' },

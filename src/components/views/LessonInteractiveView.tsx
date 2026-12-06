@@ -644,7 +644,7 @@ export const LessonInteractiveView: React.FC<LessonInteractiveViewProps> = ({
           <div className="flex items-center gap-2 min-w-0 bg-[#0e132b]/85 border border-[#e6c27a]/45 rounded-full pl-1 pr-3 py-1 shadow-sm max-w-[60%] sm:max-w-[65%]">
             <div className="w-7 h-7 rounded-full overflow-hidden border border-[#e6c27a] bg-[#171e42] shrink-0">
               <img
-                src="/images/kai/kai_play.png"
+                src={`${import.meta.env.BASE_URL}images/kai/kai_play.png`}
                 alt="Kai"
                 className="w-full h-full object-cover object-top"
                 draggable={false}

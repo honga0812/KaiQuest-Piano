@@ -153,7 +153,7 @@ export const KaiSprite: React.FC<KaiSpriteProps> = ({
         </defs>
         <circle cx="0" cy="0" r="27" fill="#0e132b" stroke="#e6c27a" strokeWidth="3" />
         <image
-          href="/images/kai/kai_welcome.png"
+          href={`${import.meta.env.BASE_URL}images/kai/kai_welcome.png`}
           x="-24"
           y="-24"
           width="48"

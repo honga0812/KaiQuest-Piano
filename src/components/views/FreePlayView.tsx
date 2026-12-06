@@ -122,7 +122,7 @@ export const FreePlayView: React.FC<FreePlayViewProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-[#e6c27a] bg-[#171e42] shrink-0">
               <img
-                src="/images/kai/kai_play.png"
+                src={`${import.meta.env.BASE_URL}images/kai/kai_play.png`}
                 alt="Kai"
                 className="w-full h-full object-cover object-top"
                 draggable={false}

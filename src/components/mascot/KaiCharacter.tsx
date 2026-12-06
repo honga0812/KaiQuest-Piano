@@ -92,7 +92,7 @@ export const KaiCharacter: React.FC<KaiCharacterProps> = ({
           {/* Unified 3D Disney-style Fox Conductor Kai (bust portrait) */}
           <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-[#e6c27a] bg-[#0e132b] shadow-[0_0_26px_rgba(245,158,11,0.45)]">
             <img
-              src={`/images/kai/kai_${portrait}.png`}
+              src={`${import.meta.env.BASE_URL}images/kai/kai_${portrait}.png`}
               alt="Kai 音樂廳指揮家"
               className="h-full w-full object-cover object-top"
               draggable={false}

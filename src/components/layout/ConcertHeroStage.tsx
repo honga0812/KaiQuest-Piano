@@ -62,7 +62,7 @@ export const ConcertHeroStage: React.FC<ConcertHeroStageProps> = ({
           </div>
           <div className="relative h-28 w-28 overflow-hidden rounded-full border-[3px] border-[#e6c27a] bg-[#0e132b] shadow-[0_0_28px_rgba(245,158,11,0.4)]">
             <img
-              src={`/images/kai/kai_${portrait}.png`}
+              src={`${import.meta.env.BASE_URL}images/kai/kai_${portrait}.png`}
               alt="Kai 音樂廳指揮家"
               className="h-full w-full object-cover object-top"
               draggable={false}
@@ -88,7 +88,7 @@ export const ConcertHeroStage: React.FC<ConcertHeroStageProps> = ({
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-[#e6c27a] bg-[#0e132b] shadow-[0_0_18px_rgba(245,158,11,0.4)] md:h-16 md:w-16">
             <img
-              src={`/images/kai/kai_${portrait}.png`}
+              src={`${import.meta.env.BASE_URL}images/kai/kai_${portrait}.png`}
               alt="Kai 音樂廳指揮家"
               className="h-full w-full object-cover object-top"
               draggable={false}

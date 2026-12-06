@@ -7,7 +7,9 @@ import {VitePWA} from 'vite-plugin-pwa';
 import { handleTtsRequest } from './src/server/ttsHandler.js';
 
 export default defineConfig(() => {
+  const base = process.env.VITE_BASE_PATH || '/';
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -23,31 +25,31 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.png', 'apple-touch-icon.png', 'icon.svg'],
         manifest: {
-          id: '/',
-          name: 'KaiQuest Piano Adventure',
-          short_name: 'KaiQuest',
+          id: base,
+          name: 'Kai Piano 鋼琴大冒險',
+          short_name: 'Kai Piano',
           description: '專為兒童設計的iPad橫向鋼琴互動Web App，支援麥克風與USB MIDI即時音高辨識、五線譜與簡譜引導及三大挑戰關卡。',
           theme_color: '#2563EB',
           background_color: '#0F172A',
           display: 'standalone',
           orientation: 'landscape',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${base}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

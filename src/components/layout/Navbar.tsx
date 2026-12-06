@@ -271,7 +271,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="w-11 h-11 rounded-full p-0.5 bg-gradient-to-br from-[#fde68a] via-[#e6c27a] to-[#d97706] shadow-[0_0_14px_rgba(245,158,11,0.45)] group-hover:scale-105 transition-transform">
               <div className="w-full h-full rounded-full overflow-hidden bg-[#0e132b]">
                 <img
-                  src="/images/kai/kai_welcome.png"
+                  src={`${import.meta.env.BASE_URL}images/kai/kai_welcome.png`}
                   alt="Kai 音樂廳指揮家"
                   className="w-full h-full object-cover object-top"
                   draggable={false}
@@ -362,7 +362,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <div className="w-7 h-7 rounded-full p-0.5 bg-gradient-to-br from-[#fde68a] to-[#d97706] shrink-0">
               <img
-                src="/images/kai/kai_welcome.png"
+                src={`${import.meta.env.BASE_URL}images/kai/kai_welcome.png`}
                 alt="Kai"
                 className="w-full h-full rounded-full object-cover object-top bg-[#0e132b]"
                 draggable={false}
