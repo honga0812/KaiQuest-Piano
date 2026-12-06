@@ -27,6 +27,8 @@ import { MusicExplorerCelebrationModal } from './components/modals/MusicExplorer
 import { useDailyPracticeTimer } from './hooks/useDailyPracticeTimer';
 import { getPublicShareUrl, isDevUrl } from './utils/safariShare';
 import { BackgroundMusicPlayer } from './components/common/BackgroundMusicPlayer';
+import { SplashIntro } from './components/common/SplashIntro';
+import { VipUpgradeModal, VIP_STORAGE_KEY } from './components/modals/VipUpgradeModal';
 import { speechGuide } from './utils/speechGuide';
 import { pianoSynth } from './audio/pianoSynthesizer';
 import { midiAdapter } from './audio/midiAdapter';
@@ -42,6 +44,21 @@ export default function App() {
   const [showIPadFullscreenTip, setShowIPadFullscreenTip] = useState<boolean>(false);
   const [showDailyCheckInModal, setShowDailyCheckInModal] = useState<boolean>(false);
   const [showMusicExplorerCelebration, setShowMusicExplorerCelebration] = useState<boolean>(false);
+  const [showVipModal, setShowVipModal] = useState<boolean>(false);
+  const [isVipUnlocked, setIsVipUnlocked] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(VIP_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      return !sessionStorage.getItem('kai_piano_splash_seen');
+    } catch {
+      return false;
+    }
+  });
   const [isImmersiveMode, setIsImmersiveMode] = useState<boolean>(false);
   const [isOnline, setIsOnline] = useState<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [showDevNotice, setShowDevNotice] = useState<boolean>(() => {
@@ -213,6 +230,15 @@ export default function App() {
     setShowFirstTimeModal(true);
   };
 
+  const handleToggleVipUnlocked = (unlocked: boolean) => {
+    setIsVipUnlocked(unlocked);
+    try {
+      localStorage.setItem(VIP_STORAGE_KEY, unlocked ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   return (
     <div className={`min-h-screen bg-[radial-gradient(ellipse_at_50%_0%,#1d2452_0%,#0e132b_58%,#090c1c_100%)] text-slate-800 flex flex-col md:flex-row font-sans select-none overflow-x-hidden ${isImmersiveMode ? 'h-screen overflow-hidden' : ''}`}>
       {/* Option B: Left 72px Royal Velvet Side-Rail on Tablet/Desktop + Slim 44px Header & 5-Tab Bottom Bar on Mobile */}
@@ -230,6 +256,9 @@ export default function App() {
         todayPracticeSeconds={todaySeconds}
         isImmersiveMode={isImmersiveMode}
         onToggleFullscreen={handleToggleFullscreen}
+        isVipUnlocked={isVipUnlocked}
+        onOpenVipModal={() => setShowVipModal(true)}
+        onReplaySplash={() => setShowSplash(true)}
       />
 
       {/* Right Stage Column (100% full height on md+!) */}
@@ -334,6 +363,8 @@ export default function App() {
             onOpenRhythm={() => setCurrentTab('rhythm')}
             onOpenShooter={() => setCurrentTab('shooter')}
             onSelectAge={handleUpdateAge}
+            isVipUnlocked={isVipUnlocked}
+            onOpenVipModal={() => setShowVipModal(true)}
           />
         )}
 
@@ -457,6 +488,19 @@ export default function App() {
 
       {/* Floating Gentle Background Music Player with Lesson Auto-Pause */}
       <BackgroundMusicPlayer currentTab={currentTab} />
+
+      {/* Stitch-Faithful VIP Upgrade & Parent Verification Modal */}
+      <VipUpgradeModal
+        isOpen={showVipModal}
+        onClose={() => setShowVipModal(false)}
+        isVipUnlocked={isVipUnlocked}
+        onToggleVipUnlocked={handleToggleVipUnlocked}
+      />
+
+      {/* 1.9s Animated Splash Intro (once per session, replayable from logo/tools) */}
+      {showSplash && (
+        <SplashIntro onFinish={() => setShowSplash(false)} />
+      )}
     </div>
   );
 }

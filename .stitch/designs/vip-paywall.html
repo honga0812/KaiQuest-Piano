@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kai Piano 鋼琴大冒險 - VIP 家庭通行證</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#131316",
+            "on-error": "#690005",
+            "outline": "#909099",
+            "key-amber": "#FBBF24",
+            "surface-container-lowest": "#0e0e11",
+            "tertiary-fixed-dim": "#eebe8a",
+            "key-emerald": "#34D399",
+            "surface": "#131316",
+            "primary-container": "#1e2952",
+            "primary": "#bac4f7",
+            "on-tertiary": "#472a03",
+            "on-surface-variant": "#c6c5d0",
+            "error-container": "#93000a",
+            "surface-tint": "#bac4f7",
+            "secondary": "#ffb95f",
+            "primary-fixed": "#dce1ff",
+            "error": "#ffb4ab",
+            "on-primary": "#232e57",
+            "on-tertiary-fixed-variant": "#614017",
+            "on-primary-container": "#8691c0",
+            "surface-container-highest": "#343438",
+            "on-primary-fixed-variant": "#3a446f",
+            "espresso-ink": "#1E1B18",
+            "surface-container-low": "#1b1b1e",
+            "surface-bright": "#39393c",
+            "tertiary-container": "#412500",
+            "on-secondary-fixed-variant": "#653e00",
+            "tertiary-fixed": "#ffddba",
+            "royal-crimson": "#BE123C",
+            "key-celestial": "#38BDF8",
+            "inverse-on-surface": "#303033",
+            "inverse-primary": "#525c88",
+            "ivory-parchment": "#FFFBF2",
+            "on-secondary-fixed": "#2a1700",
+            "key-amethyst": "#A78BFA",
+            "on-background": "#e4e1e6",
+            "outline-variant": "#45464e",
+            "on-primary-fixed": "#0c1841",
+            "surface-dim": "#131316",
+            "surface-container": "#1f1f22",
+            "velvet-indigo": "#111936",
+            "secondary-container": "#ee9800",
+            "tertiary": "#eebe8a",
+            "inverse-surface": "#e4e1e6",
+            "on-tertiary-container": "#b68b5b",
+            "surface-variant": "#343438",
+            "on-tertiary-fixed": "#2b1700",
+            "champagne-gold": "#EAB308",
+            "on-secondary-container": "#5b3800",
+            "secondary-fixed-dim": "#ffb95f",
+            "on-error-container": "#ffdad6",
+            "on-surface": "#e4e1e6",
+            "on-secondary": "#472a00",
+            "key-ruby": "#FB7185",
+            "primary-fixed-dim": "#bac4f7",
+            "secondary-fixed": "#ffddb8",
+            "surface-container-high": "#2a2a2d"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.375rem",
+            "space-lg": "2rem",
+            "space-sm": "0.75rem",
+            "gutter": "1.5rem",
+            "space-md": "1.25rem",
+            "margin": "2rem",
+            "space-xl": "3rem"
+          },
+          "fontFamily": {
+            "body-md": ["Nunito Sans"],
+            "body-lg": ["Nunito Sans"],
+            "headline-sm": ["Fredoka"],
+            "label-lg": ["Fredoka"],
+            "headline-lg": ["Fredoka"],
+            "label-md": ["Nunito Sans"],
+            "headline-md": ["Fredoka"]
+          },
+          "fontSize": {
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "label-lg": ["16px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "fontWeight": "600" }],
+            "label-md": ["14px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .stage-spotlight {
+      background: radial-gradient(circle at 50% 35%, rgba(234, 179, 8, 0.22) 0%, rgba(17, 25, 54, 0.95) 58%, rgba(14, 14, 17, 1) 100%);
+    }
+    .gold-cta-gradient {
+      background: linear-gradient(135deg, #FBBF24 0%, #EAB308 55%, #ee9800 100%);
+    }
+    .crimson-ribbon-gradient {
+      background: linear-gradient(90deg, #BE123C 0%, #93000a 100%);
+    }
+    .vip-card-glow {
+      box-shadow: 0 10px 30px -6px rgba(234, 179, 8, 0.28), 0 0 0 2px #EAB308;
+    }
+  </style>
+</head>
+<body class="bg-velvet-indigo text-on-surface min-h-screen flex items-center justify-center p-space-sm md:p-space-lg stage-spotlight antialiased selection:bg-champagne-gold selection:text-espresso-ink">
+<!-- Centered Landscape Modal Container -->
+<main class="relative w-full max-w-6xl bg-ivory-parchment text-espresso-ink rounded-lg border-2 border-champagne-gold shadow-2xl overflow-hidden">
+<!-- Subtle Top-Right Close Button -->
+<button aria-label="關閉視窗" class="absolute top-space-md right-space-md z-20 w-10 h-10 rounded-full bg-espresso-ink/5 hover:bg-espresso-ink/10 text-espresso-ink/70 hover:text-espresso-ink flex items-center justify-center transition-all duration-200 active:scale-95" type="button">
+<span class="material-symbols-outlined text-2xl">close</span>
+</button>
+<!-- Modal Inner Content -->
+<div class="p-space-md md:p-space-lg lg:px-space-xl lg:py-space-lg">
+<!-- 1. HEADER BANNER -->
+<header class="text-center max-w-3xl mx-auto mb-space-md md:mb-space-lg">
+<!-- Centered Golden Crown Badge + App Logo Emblem -->
+<div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-champagne-gold/15 border border-champagne-gold/40 mb-space-sm">
+<span class="material-symbols-outlined text-champagne-gold text-xl" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span class="font-label-lg text-label-lg text-on-secondary-fixed-variant">Kai Piano 鋼琴大冒險</span>
+</div>
+<!-- Headline -->
+<h1 class="font-headline-md md:font-headline-lg text-headline-md md:text-headline-lg text-espresso-ink tracking-tight mb-space-xs">
+          解鎖 Kai Piano VIP 全方位音樂成長計畫
+        </h1>
+<!-- Warm Reassuring Subheadline -->
+<p class="font-body-md md:font-body-lg text-body-md md:text-body-lg text-espresso-ink/80 flex flex-wrap items-center justify-center gap-x-space-sm gap-y-1">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-key-emerald text-lg" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+            100% 零廣告
+          </span>
+<span class="text-champagne-gold font-bold">·</span>
+<span>隨時可取消</span>
+<span class="text-champagne-gold font-bold">·</span>
+<span class="font-bold text-royal-crimson">開啟 7 天免費體驗</span>
+</p>
+</header>
+<!-- 2. HERO VALUE SPLIT (2-Column Landscape Layout) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-stretch">
+<!-- LEFT COLUMN: Free vs. VIP Comparison Card -->
+<section class="lg:col-span-7 bg-ivory-parchment rounded-DEFAULT border border-champagne-gold/40 shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header -->
+<div class="grid grid-cols-12 items-center bg-velvet-indigo text-ivory-parchment px-space-md py-space-sm">
+<div class="col-span-6 font-label-lg text-label-lg">家長最關心的學習功能</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-on-surface-variant">免費啟蒙版<br/><span class="text-xs font-normal">(Free)</span></div>
+<div class="col-span-3 text-center font-label-lg text-label-lg text-champagne-gold flex flex-col items-center">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">crown</span>
+                VIP 會員
+              </span>
+<span class="text-xs font-normal text-tertiary-fixed">(完整成長)</span>
+</div>
+</div>
+<!-- Comparison Rows -->
+<div class="divide-y divide-champagne-gold/20 flex-1 flex flex-col justify-between">
+<!-- Row 1 -->
+<div class="grid grid-cols-12 items-center px-space-md py-space-sm hover:bg-champagne-gold/5 transition-colors">
+<div class="col-span-6 font-body-md text-body-md font-semibold text-espresso-ink pr-2">50首世界名曲與熱門兒歌庫</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-espresso-ink/70">15首精選</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-on-secondary-fixed-variant bg-champagne-gold/15 rounded-full py-1 px-2 flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-champagne-gold text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                全部50首解鎖
+              </div>
+</div>
+<!-- Row 2 -->
+<div class="grid grid-cols-12 items-center px-space-md py-space-sm hover:bg-champagne-gold/5 transition-colors">
+<div class="col-span-6 font-body-md text-body-md font-semibold text-espresso-ink pr-2">30首和弦伴奏與哈農指法</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-espresso-ink/70">10首基礎</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-on-secondary-fixed-variant bg-champagne-gold/15 rounded-full py-1 px-2 flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-champagne-gold text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                全部30首進階
+              </div>
+</div>
+<!-- Row 3 -->
+<div class="grid grid-cols-12 items-center px-space-md py-space-sm hover:bg-champagne-gold/5 transition-colors">
+<div class="col-span-6 font-body-md text-body-md font-semibold text-espresso-ink pr-2">4–7歲四階段闖關地圖</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-espresso-ink/70">每階段前3關</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-on-secondary-fixed-variant bg-champagne-gold/15 rounded-full py-1 px-2 flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-champagne-gold text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                48關全數解鎖
+              </div>
+</div>
+<!-- Row 4 -->
+<div class="grid grid-cols-12 items-center px-space-md py-space-sm hover:bg-champagne-gold/5 transition-colors">
+<div class="col-span-6 font-body-md text-body-md font-semibold text-espresso-ink pr-2">真實平台鋼琴原聲與 MIDI 外接</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-espresso-ink/70">支援</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-on-secondary-fixed-variant bg-champagne-gold/15 rounded-full py-1 px-2 flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-champagne-gold text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                完整音色與節奏挑戰
+              </div>
+</div>
+<!-- Row 5 -->
+<div class="grid grid-cols-12 items-center px-space-md py-space-sm hover:bg-champagne-gold/5 transition-colors">
+<div class="col-span-6 font-body-md text-body-md font-semibold text-espresso-ink pr-2">10大技巧道場與音符射擊40關</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-espresso-ink/70">基礎體驗</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-on-secondary-fixed-variant bg-champagne-gold/15 rounded-full py-1 px-2 flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-champagne-gold text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                全部關卡與成就徽章
+              </div>
+</div>
+<!-- Row 6 -->
+<div class="grid grid-cols-12 items-center px-space-md py-space-sm hover:bg-champagne-gold/5 transition-colors">
+<div class="col-span-6 font-body-md text-body-md font-semibold text-espresso-ink pr-2">家長週報與多裝置進度同步</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-espresso-ink/40">—</div>
+<div class="col-span-3 text-center font-label-md text-label-md text-on-secondary-fixed-variant bg-champagne-gold/15 rounded-full py-1 px-2 flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-champagne-gold text-base" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                VIP專屬
+              </div>
+</div>
+</div>
+</section>
+<!-- RIGHT COLUMN: 3 Pricing Strategy Cards -->
+<section class="lg:col-span-5 flex flex-col justify-between gap-space-sm">
+<!-- Plan 1: Monthly Plan -->
+<div class="plan-card cursor-pointer rounded-DEFAULT border border-espresso-ink/15 bg-ivory-parchment p-space-md transition-all duration-200 hover:border-champagne-gold flex items-center justify-between" data-plan="monthly" onclick="selectPlan('monthly')">
+<div class="flex items-center gap-space-sm">
+<div class="plan-radio w-5 h-5 rounded-full border-2 border-espresso-ink/30 flex items-center justify-center">
+<div class="plan-dot w-2.5 h-2.5 rounded-full bg-champagne-gold hidden"></div>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-espresso-ink">月繳體驗方案</h3>
+<p class="font-body-md text-body-md text-espresso-ink/70 text-sm">彈性訂閱，隨時可取消</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-espresso-ink font-bold">NT$290 <span class="font-body-md text-body-md font-normal text-espresso-ink/70">/ 月</span></div>
+</div>
+</div>
+<!-- Plan 2: Annual Plan (Highlighted Default) -->
+<div class="plan-card cursor-pointer relative rounded-DEFAULT bg-ivory-parchment p-space-md pt-space-lg transition-all duration-200 vip-card-glow flex items-center justify-between" data-plan="annual" onclick="selectPlan('annual')">
+<!-- Crimson-Gold Ribbon Badge -->
+<div class="absolute -top-3 left-space-md crimson-ribbon-gradient text-ivory-parchment px-space-sm py-1 rounded-full border border-champagne-gold shadow-md flex items-center gap-1">
+<span class="material-symbols-outlined text-key-amber text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-md text-label-md">最受家長推薦 · 省 48%</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="plan-radio w-5 h-5 rounded-full border-2 border-champagne-gold flex items-center justify-center">
+<div class="plan-dot w-2.5 h-2.5 rounded-full bg-champagne-gold"></div>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-espresso-ink font-bold">年繳超值方案</h3>
+<p class="font-body-md text-body-md text-royal-crimson font-semibold text-sm">含 7 天免費體驗</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-espresso-ink font-bold">NT$1,790 <span class="font-body-md text-body-md font-normal text-espresso-ink/70">/ 年</span></div>
+<div class="font-label-md text-label-md text-on-secondary-fixed-variant bg-champagne-gold/20 px-2 py-0.5 rounded-full inline-block mt-0.5">平均僅 NT$149 / 月</div>
+</div>
+</div>
+<!-- Plan 3: Lifetime Plan -->
+<div class="plan-card cursor-pointer rounded-DEFAULT border border-espresso-ink/15 bg-ivory-parchment p-space-md transition-all duration-200 hover:border-champagne-gold flex items-center justify-between" data-plan="lifetime" onclick="selectPlan('lifetime')">
+<div class="flex items-center gap-space-sm">
+<div class="plan-radio w-5 h-5 rounded-full border-2 border-espresso-ink/30 flex items-center justify-center">
+<div class="plan-dot w-2.5 h-2.5 rounded-full bg-champagne-gold hidden"></div>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-espresso-ink">終身買斷典藏版</h3>
+<p class="font-body-md text-body-md text-espresso-ink/70 text-sm">永久暢玩全曲庫與未來更新</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-espresso-ink font-bold">NT$3,990</div>
+<div class="font-label-md text-label-md text-espresso-ink/60">一次付清</div>
+</div>
+</div>
+</section>
+</div>
+<!-- 3. PRIMARY ACTION & PARENT SAFETY FOOTER -->
+<footer class="mt-space-lg pt-space-md border-t border-champagne-gold/25 flex flex-col items-center text-center">
+<!-- Large Tactile Golden-Gradient Primary CTA Button -->
+<button class="w-full max-w-md gold-cta-gradient text-espresso-ink font-headline-sm text-headline-sm font-bold py-space-sm px-space-lg rounded-full border-2 border-tertiary-fixed shadow-lg hover:brightness-105 active:scale-95 transition-all duration-200 flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+          免費開始 7 天 VIP 體驗
+        </button>
+<!-- Secondary Link -->
+<button class="mt-space-sm font-label-md text-label-md text-espresso-ink/70 hover:text-espresso-ink underline underline-offset-4 transition-colors" type="button">
+          恢復購買 / 家長驗證說明
+        </button>
+<!-- Trust Badges Row -->
+<div class="mt-space-md flex flex-wrap items-center justify-center gap-space-md md:gap-space-lg text-espresso-ink/80">
+<div class="flex items-center gap-1.5 font-label-md text-label-md">
+<span class="material-symbols-outlined text-key-emerald text-lg" style="font-variation-settings: 'FILL' 1;">block</span>
+<span>無廣告幹擾</span>
+</div>
+<div class="flex items-center gap-1.5 font-label-md text-label-md">
+<span class="material-symbols-outlined text-champagne-gold text-lg" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span>家長防誤購鎖</span>
+</div>
+<div class="flex items-center gap-1.5 font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary-container text-lg" style="font-variation-settings: 'FILL' 1;">piano</span>
+<span>支援 USB / 藍牙 MIDI 電鋼琴</span>
+</div>
+</div>
+</footer>
+</div>
+</main>
+<script>
+    function selectPlan(planKey) {
+      const cards = document.querySelectorAll('.plan-card');
+      cards.forEach(card => {
+        const isSelected = card.getAttribute('data-plan') === planKey;
+        const radio = card.querySelector('.plan-radio');
+        const dot = card.querySelector('.plan-dot');
+
+        if (isSelected) {
+          card.classList.add('vip-card-glow');
+          card.classList.remove('border', 'border-espresso-ink/15');
+          radio.classList.add('border-champagne-gold');
+          radio.classList.remove('border-espresso-ink/30');
+          dot.classList.remove('hidden');
+        } else {
+          card.classList.remove('vip-card-glow');
+          card.classList.add('border', 'border-espresso-ink/15');
+          radio.classList.remove('border-champagne-gold');
+          radio.classList.add('border-espresso-ink/30');
+          dot.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body></html>

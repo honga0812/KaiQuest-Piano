@@ -17,6 +17,8 @@ interface CourseMapViewProps {
   onOpenConcert?: () => void;
   onOpenRhythm?: () => void;
   onOpenShooter?: () => void;
+  isVipUnlocked?: boolean;
+  onOpenVipModal?: () => void;
   className?: string;
 }
 
@@ -30,6 +32,8 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
   onOpenConcert,
   onOpenRhythm,
   onOpenShooter,
+  isVipUnlocked = false,
+  onOpenVipModal,
   className = '',
 }) => {
   const currentAge = progress.userAge;
@@ -289,7 +293,7 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
                   }`}
                 >
                   <span>🎹</span>
-                  <span>全曲與哈農 (28金曲)</span>
+                  <span>名曲金曲 (50首) · 和弦與哈農 (30首)</span>
                 </button>
                 <button
                   type="button"
@@ -666,11 +670,25 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
                 </span>
               </div>
               <h3 className="text-xl md:text-2xl font-black text-slate-950">
-                全曲名曲演奏與哈農流暢跑動 (4~7 歲完整曲庫)
+                名曲金曲 (50首) 與和弦・哈農 (30首) 演奏殿堂
               </h3>
               <p className="text-xs md:text-sm text-slate-600 font-bold max-w-xl leading-relaxed">
-                精選世界名曲《小星星》、《歡樂頌》、《給愛麗絲》、《卡農》等 28 首鋼琴傑作，以及 16 首專為幼兒獨立指力設計的哈農鋼琴體操！
+                收錄《生日快樂歌》、《小星星》、《歡樂頌》、《給愛麗絲》、《卡農》與熱門兒童金曲共 50 首名曲，加上 30 首實用和弦伴奏與哈農指法體操！
               </p>
+              {!isVipUnlocked && onOpenVipModal && (
+                <div className="mt-2 inline-flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                    ✓ 免費啟蒙版：15 首名曲＋10 首和弦/哈農
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onOpenVipModal}
+                    className="text-xs font-black text-amber-950 bg-gradient-to-r from-amber-200 to-yellow-300 border border-amber-400 px-3 py-0.5 rounded-full hover:brightness-105 transition active:scale-95"
+                  >
+                    👑 解鎖全部 50+30 首 VIP 曲庫 ➔
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

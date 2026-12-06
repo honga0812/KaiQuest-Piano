@@ -1,81 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3B82F6"/>
-      <stop offset="50%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#1D4ED8"/>
+    <linearGradient id="wingLineA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="52%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FDE047"/>
-      <stop offset="100%" stop-color="#EAB308"/>
+    <linearGradient id="wingFillA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.12"/>
     </linearGradient>
-    <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FB923C"/>
-      <stop offset="100%" stop-color="#EA580C"/>
+    <linearGradient id="kaiGradA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F97316"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.35"/>
+    <linearGradient id="pianoGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <filter id="glowA" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.16"/>
     </filter>
   </defs>
 
-  <!-- Background rounded squircle with 12% padding for safe area -->
-  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <g filter="url(#glowA)">
+    <!-- Version A Minimalist Continuous S-Curve Grand Piano Wing -->
+    <path d="M 118 282
+             L 118 148
+             C 118 96, 174 78, 218 102
+             C 248 118, 260 156, 298 172
+             C 334 188, 388 188, 388 240
+             L 388 282"
+          fill="url(#wingFillA)" stroke="url(#wingLineA)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Piano Keyboard Foundation -->
-  <g transform="translate(64, 256)" filter="url(#shadow)">
-    <!-- White Keys -->
-    <rect x="0" y="0" width="384" height="150" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="4"/>
-    <line x1="55" y1="0" x2="55" y2="150" stroke="#CBD5E1" stroke-width="3"/>
-    <line x1="110" y1="0" x2="110" y2="150" stroke="#CBD5E1" stroke-width="3"/>
-    <line x1="165" y1="0" x2="165" y2="150" stroke="#CBD5E1" stroke-width="3"/>
-    <line x1="220" y1="0" x2="220" y2="150" stroke="#CBD5E1" stroke-width="3"/>
-    <line x1="275" y1="0" x2="275" y2="150" stroke="#CBD5E1" stroke-width="3"/>
-    <line x1="330" y1="0" x2="330" y2="150" stroke="#CBD5E1" stroke-width="3"/>
+    <!-- Petite, Minimalist KaiQuest 5-Petal Star-Flower Logo inside the Piano Wing (matching Version C's delicate size!) -->
+    <g transform="translate(186, 178) scale(0.92)">
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#6366F1" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#F472B6" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#FB923C" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#10B981" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#FBBF24" transform="rotate(288)"/>
+      <circle cx="0" cy="0" r="8.5" fill="#FFFDF7" stroke="#FFFFFF" stroke-width="1.5"/>
+    </g>
 
-    <!-- Black Keys -->
-    <rect x="36" y="0" width="36" height="92" rx="7" fill="#1E293B"/>
-    <rect x="91" y="0" width="36" height="92" rx="7" fill="#1E293B"/>
-    <rect x="201" y="0" width="36" height="92" rx="7" fill="#1E293B"/>
-    <rect x="256" y="0" width="36" height="92" rx="7" fill="#1E293B"/>
-    <rect x="311" y="0" width="36" height="92" rx="7" fill="#1E293B"/>
+    <!-- Single Clean Eighth Note (♪) outside the Piano Wing (like Version C — minimal & airy!) -->
+    <g transform="translate(306, 88) rotate(6)">
+      <path d="M 12,44 L 12,8 C 24,8 31,15 28,23" fill="none" stroke="#FB7185" stroke-width="5.5" stroke-linecap="round"/>
+      <ellipse cx="5" cy="46" rx="10" ry="7.4" transform="rotate(-18 5 46)" fill="#FB7185"/>
+    </g>
+    <circle cx="364" cy="144" r="4.2" fill="#FBBF24"/>
+
+    <!-- Version A Ultra-Clean Minimalist Keyboard Strip with 3 Pastel Dots -->
+    <rect x="108" y="278" width="290" height="66" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2.5"/>
+    <g stroke="#CBD5E1" stroke-width="1.5">
+      <line x1="149" y1="280" x2="149" y2="342"/>
+      <line x1="191" y1="280" x2="191" y2="342"/>
+      <line x1="232" y1="280" x2="232" y2="342"/>
+      <line x1="274" y1="280" x2="274" y2="342"/>
+      <line x1="315" y1="280" x2="315" y2="342"/>
+      <line x1="357" y1="280" x2="357" y2="342"/>
+    </g>
+    <g fill="#1E293B">
+      <rect x="139" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="181" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="264" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="305" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="347" y="278" width="19" height="37" rx="5.5"/>
+    </g>
+    <circle cx="129" cy="331" r="4.2" fill="#FB7185"/>
+    <circle cx="212" cy="331" r="4.2" fill="#FBBF24"/>
+    <circle cx="295" cy="331" r="4.2" fill="#10B981"/>
   </g>
 
-  <!-- Kai Fox Cub Mascot Head in Center -->
-  <g transform="translate(256, 175)" filter="url(#shadow)">
-    <!-- Ears -->
-    <polygon points="-75,-40 -110,-115 -25,-75" fill="url(#orangeGrad)"/>
-    <polygon points="-70,-45 -95,-95 -35,-70" fill="#FEE2E2"/>
-
-    <polygon points="75,-40 110,-115 25,-75" fill="url(#orangeGrad)"/>
-    <polygon points="70,-45 95,-95 35,-70" fill="#FEE2E2"/>
-
-    <!-- Head Base -->
-    <ellipse cx="0" cy="0" rx="90" ry="75" fill="url(#orangeGrad)"/>
-
-    <!-- Cheek white fluff -->
-    <path d="M -90,10 Q -40,45 -10,30 Q -60,65 -80,45 Z" fill="#FFFFFF"/>
-    <path d="M 90,10 Q 40,45 10,30 Q 60,65 80,45 Z" fill="#FFFFFF"/>
-
-    <!-- Eyes (happy playful expression) -->
-    <ellipse cx="-35" cy="-10" rx="10" ry="14" fill="#0F172A"/>
-    <circle cx="-32" cy="-15" r="4.5" fill="#FFFFFF"/>
-    <ellipse cx="35" cy="-10" rx="10" ry="14" fill="#0F172A"/>
-    <circle cx="38" cy="-15" r="4.5" fill="#FFFFFF"/>
-
-    <!-- Cute button nose & smile -->
-    <polygon points="0,5 -10,14 10,14" fill="#0F172A"/>
-    <path d="M -16,22 Q 0,34 16,22" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
-
-    <!-- Red Adventurer Bandana Knot -->
-    <path d="M -60,60 Q 0,85 60,60 L 50,78 Q 0,100 -50,78 Z" fill="#EF4444"/>
-    <circle cx="0" cy="74" r="8" fill="#DC2626"/>
+  <!-- Version A "Kaı Piano" Wordmark (dotless 'ı' + crisp golden star, clean 'o') -->
+  <g transform="translate(256, 426)" text-anchor="middle" font-family="'Fredoka','Nunito','SF Pro Rounded','Arial Rounded MT Bold',sans-serif" font-weight="800" font-size="68" letter-spacing="1.5">
+    <text x="0" y="0" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round" fill="#FFFFFF">
+      <tspan>Kaı </tspan><tspan>Piano</tspan>
+    </text>
+    <text x="0" y="0">
+      <tspan fill="url(#kaiGradA)">Kaı </tspan><tspan fill="url(#pianoGradA)">Piano</tspan>
+    </text>
   </g>
-
-  <!-- Golden Musical Notes Floating -->
-  <g fill="url(#goldGrad)" filter="url(#shadow)">
-    <!-- Eighth Note Right -->
-    <path d="M 370,110 L 370,60 L 415,70 L 415,120 A 18 14 0 1 1 385,130 L 385,82 L 400,86 L 400,128 A 18 14 0 1 1 370,110 Z" />
-    <!-- Star Left -->
-    <polygon points="100,120 106,134 122,135 110,146 114,162 100,152 86,162 90,146 78,135 94,134"/>
+  <g transform="translate(193, 375)">
+    <path d="M 0,-13 L 3.8,-3.8 L 13,0 L 3.8,3.8 L 0,13 L -3.8,3.8 L -13,0 L -3.8,-3.8 Z"
+          fill="#FBBF24" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
   </g>
 </svg>

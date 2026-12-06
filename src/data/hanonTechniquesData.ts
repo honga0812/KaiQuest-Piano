@@ -1,4 +1,32 @@
 import { FullPiece } from './fullSongsAndHanon';
+import { TargetNote } from '../types/piano';
+import { midiToNoteName, midiToSolfege, midiToNumbered } from '../utils/musicMath';
+
+type CompactChordNote = [
+  midiNote: number,
+  durationBeats: number,
+  fingerNumber: 1 | 2 | 3 | 4 | 5,
+  lyrics: string,
+  measureIndex: number,
+  hand?: 'left' | 'right',
+  lyricEn?: string,
+];
+
+function buildChordNotes(prefix: string, specs: CompactChordNote[]): TargetNote[] {
+  return specs.map(([midiNote, durationBeats, fingerNumber, lyrics, measureIndex, hand = 'left', lyricEn], idx) => ({
+    id: `${prefix}-${idx + 1}`,
+    midiNote,
+    noteName: midiToNoteName(midiNote),
+    solfege: midiToSolfege(midiNote),
+    numbered: midiToNumbered(midiNote),
+    durationBeats,
+    fingerNumber,
+    hand,
+    lyrics,
+    lyricEn,
+    measureIndex,
+  }));
+}
 
 export const ALL_HANON_TECHNIQUES: FullPiece[] = [
   // ==========================================
@@ -556,5 +584,427 @@ export const ALL_HANON_TECHNIQUES: FullPiece[] = [
       { id: 'h12-7', midiNote: 67, noteName: 'G4', solfege: 'Sol', numbered: '5', durationBeats: 1, fingerNumber: 2, hand: 'right', lyrics: 'G4', lyricEn: 'G4', measureIndex: 1 },
       { id: 'h12-8', midiNote: 60, noteName: 'C4', solfege: 'Do', numbered: '1', durationBeats: 1, fingerNumber: 1, hand: 'right', lyrics: '大瀑布！', lyricEn: 'Done!', measureIndex: 1 },
     ],
+  },
+
+  // ==========================================
+  // 實用鋼琴和弦與伴奏實戰 (14 首 → 合計 30 首)
+  // ==========================================
+
+  // --- Age 4 (+3 和弦啟蒙) ---
+  {
+    id: 'chord-c-major-triad',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 1：C 大調快樂三和弦 (Do-Mi-Sol 陽光積木)》',
+    titleEn: 'Chord Lab 1: C Major Triad (Do-Mi-Sol)',
+    subtitle: '認識鋼琴最開心的 C 大調和弦！1-3-5 指像陽光積木層層堆高！',
+    composerOrOrigin: 'Kai Piano 實用和弦工坊',
+    character: 'eli_lion',
+    characterPrompt: 'C 大調和弦聽起來最陽光快樂！用 1、3、5 指穩穩彈出 Do-Mi-Sol！',
+    characterPromptEn: 'Build the bright, sunny C Major triad with fingers 1-3-5!',
+    bpm: 64,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: 'C 大調主三和弦 (I) 分解與 1-3-5 掌弓支撐',
+    description: '透過 C-E-G 上下行分解，讓 4 歲孩子輕鬆建立大三和弦音感與手型。',
+    difficulty: 1,
+    targetAge: 4,
+    notes: buildChordNotes('ch-c', [
+      [60, 1, 1, 'Do', 0, 'right', 'C'], [64, 1, 3, 'Mi', 0, 'right', 'E'],
+      [67, 2, 5, 'Sol', 0, 'right', 'G'],
+      [67, 1, 5, 'Sol', 1, 'right', 'G'], [64, 1, 3, 'Mi', 1, 'right', 'E'],
+      [60, 2, 1, 'Do', 1, 'right', 'C'],
+      [60, 1, 1, 'C', 2, 'right', 'C'], [64, 1, 3, '和', 2, 'right', 'E'],
+      [67, 1, 5, '弦', 2, 'right', 'G'], [64, 1, 3, '亮', 2, 'right', 'E'],
+      [60, 4, 1, '晶晶！', 3, 'right', 'C!'],
+    ]),
+  },
+  {
+    id: 'chord-f-major-triad',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 2：F 大調溫暖三和弦 (Fa-La-Do 棉花糖和聲)》',
+    titleEn: 'Chord Lab 2: F Major Triad (Fa-La-Do)',
+    subtitle: '像溫暖棉花糖的 F 大調和弦！為兒歌加上甜美豐富的色彩！',
+    composerOrOrigin: 'Kai Piano 實用和弦工坊',
+    character: 'guanguan_bunny',
+    characterPrompt: 'Fa-La-Do 聽起來是不是好溫柔？讓手指圓圓地站穩在琴鍵上！',
+    characterPromptEn: 'Feel the warm, gentle glow of the F Major triad!',
+    bpm: 64,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: 'F 大調下屬三和弦 (IV) 分解與指距掌握',
+    description: '練習 F4-A4-C5 分解和弦，為後續彈奏兒歌伴奏打下基礎。',
+    difficulty: 1,
+    targetAge: 4,
+    notes: buildChordNotes('ch-f', [
+      [65, 1, 1, 'Fa', 0, 'right', 'F'], [69, 1, 3, 'La', 0, 'right', 'A'],
+      [72, 2, 5, 'Do', 0, 'right', 'C'],
+      [72, 1, 5, 'Do', 1, 'right', 'C'], [69, 1, 3, 'La', 1, 'right', 'A'],
+      [65, 2, 1, 'Fa', 1, 'right', 'F'],
+      [65, 1, 1, 'F', 2, 'right', 'F'], [69, 1, 3, '和', 2, 'right', 'A'],
+      [72, 1, 5, '弦', 2, 'right', 'C'], [69, 1, 3, '暖', 2, 'right', 'A'],
+      [65, 4, 1, '呼呼！', 3, 'right', 'F!'],
+    ]),
+  },
+  {
+    id: 'chord-g-major-triad',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 3：G 大調明亮三和弦 (Sol-Ti-Re 城堡號角)》',
+    titleEn: 'Chord Lab 3: G Major Triad (Sol-Ti-Re)',
+    subtitle: '吹響皇家城堡號角！Sol-Ti-Re 明亮推進，再回到 C 大調！',
+    composerOrOrigin: 'Kai Piano 實用和弦工坊',
+    character: 'sanjuro',
+    characterPrompt: 'Sol-Ti-Re 就像城堡號角，彈完會讓人好想回到溫暖的 Do 家！',
+    characterPromptEn: 'Sound the bright G Major triad like a royal trumpet!',
+    bpm: 66,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: 'G 大調屬三和弦 (V) 分解與解決感',
+    description: '熟悉 G4-B4-D5 屬和弦色彩，體會 V 級回到 I 級的完滿聽覺。',
+    difficulty: 1,
+    targetAge: 4,
+    notes: buildChordNotes('ch-g', [
+      [67, 1, 1, 'Sol', 0, 'right', 'G'], [71, 1, 3, 'Ti', 0, 'right', 'B'],
+      [74, 2, 5, 'Re', 0, 'right', 'D'],
+      [74, 1, 5, 'Re', 1, 'right', 'D'], [71, 1, 3, 'Ti', 1, 'right', 'B'],
+      [67, 2, 1, 'Sol', 1, 'right', 'G'],
+      [67, 1, 1, 'G', 2, 'right', 'G'], [71, 1, 3, '號', 2, 'right', 'B'],
+      [74, 1, 5, '角', 2, 'right', 'D'], [72, 1, 4, '回', 2, 'right', 'C'],
+      [60, 4, 1, 'Do家！', 3, 'right', 'Home!'],
+    ]),
+  },
+
+  // --- Age 5 (+4 實戰和弦伴奏) ---
+  {
+    id: 'chord-am-minor-triad',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 4：Am 小調故事三和弦 (La-Do-Mi 森林魔法)》',
+    titleEn: 'Chord Lab 4: A Minor Triad (La-Do-Mi)',
+    subtitle: '帶點神秘故事感的 Am 小三和弦！聽聽大調與小調的魔法差別！',
+    composerOrOrigin: 'Kai Piano 實用和弦工坊',
+    character: 'kai',
+    characterPrompt: 'C 大調像晴天，Am 小調像星光森林！細細聆聽 La-Do-Mi 的柔和色彩！',
+    characterPromptEn: 'Listen to the mysterious, dreamy color of A Minor!',
+    bpm: 70,
+    timeSignature: [4, 4],
+    keySignature: 'A Minor',
+    focusSkill: '小三和弦 (vi) 聽覺辨識與 1-3-5 指平衡',
+    description: '對比大調與小調的情緒色彩，學會流行與古典最常用的 Am 和弦。',
+    difficulty: 2,
+    targetAge: 5,
+    notes: buildChordNotes('ch-am', [
+      [57, 1, 5, 'La', 0, 'left', 'A'], [60, 1, 3, 'Do', 0, 'left', 'C'],
+      [64, 2, 1, 'Mi', 0, 'left', 'E'],
+      [64, 1, 1, 'Mi', 1, 'left', 'E'], [60, 1, 3, 'Do', 1, 'left', 'C'],
+      [57, 2, 5, 'La', 1, 'left', 'A'],
+      [57, 1, 5, 'Am', 2, 'left', 'A'], [60, 1, 3, '小', 2, 'left', 'C'],
+      [64, 1, 1, '調', 2, 'left', 'E'], [60, 1, 3, '星', 2, 'left', 'C'],
+      [57, 4, 5, '光！', 3, 'left', 'A!'],
+    ]),
+  },
+  {
+    id: 'chord-twinkle-lh-accompaniment',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 5：小星星左手三和弦伴奏 (C-F-G 轉換)》',
+    titleEn: 'Chord Lab 5: Twinkle Left-Hand Accompaniment',
+    subtitle: '幫《小星星》配上溫暖的左手和弦伴奏！瞬間像真正鋼琴家！',
+    composerOrOrigin: '莫札特主題 · 左手實戰伴奏',
+    character: 'gaga_duck',
+    characterPrompt: '左手穩穩彈出 C-F-C-G 的分解伴奏，心裡一起哼唱小星星！',
+    characterPromptEn: 'Accompany Twinkle Twinkle with steady C-F-G chords!',
+    bpm: 72,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '左手 C-F-G 柱式/分解和弦平滑轉換',
+    description: '實戰為《小星星》彈奏左手伴奏，體驗當鋼琴伴奏師的成就感。',
+    difficulty: 2,
+    targetAge: 5,
+    notes: buildChordNotes('ch-tw', [
+      // C chord (一閃一閃)
+      [48, 1, 5, 'C', 0, 'left'], [55, 1, 1, 'Sol', 0, 'left'], [52, 1, 3, 'Mi', 0, 'left'], [55, 1, 1, 'Sol', 0, 'left'],
+      // F -> C (亮晶晶)
+      [53, 1, 2, 'F', 1, 'left'], [57, 1, 1, 'La', 1, 'left'], [48, 1, 5, 'C', 1, 'left'], [52, 1, 3, 'Mi', 1, 'left'],
+      // F -> C (滿天都是)
+      [53, 1, 2, 'F', 2, 'left'], [57, 1, 1, 'La', 2, 'left'], [48, 1, 5, 'C', 2, 'left'], [52, 1, 3, 'Mi', 2, 'left'],
+      // G -> C (小星星)
+      [55, 1, 1, 'G', 3, 'left'], [50, 1, 4, 'Re', 3, 'left'], [48, 2, 5, 'C完！', 3, 'left'],
+    ]),
+  },
+  {
+    id: 'chord-happy-birthday-accompaniment',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 6：生日快樂歌 3/4 拍左手伴奏 (C-G-F 慶生和弦)》',
+    titleEn: 'Chord Lab 6: Happy Birthday 3/4 Accompaniment',
+    subtitle: '幫《生日快樂歌》加上 3/4 拍蓬-恰-恰左手和弦，派對全場驚豔！',
+    composerOrOrigin: '慶生必備 · 三拍子伴奏實戰',
+    character: 'kai',
+    characterPrompt: '一二三、蓬恰恰！用 C、G、F 三個和弦撐起最熱鬧的生日派對！',
+    characterPromptEn: 'Play the festive 3/4 waltz chords for Happy Birthday!',
+    bpm: 74,
+    timeSignature: [3, 4],
+    keySignature: 'C Major',
+    focusSkill: '3/4 拍左手根音與和弦音交替伴奏',
+    description: '學會 C-G-G-C-F-C-G-C 生日快樂歌標準伴奏，自彈自唱超實用！',
+    difficulty: 2,
+    targetAge: 5,
+    notes: buildChordNotes('ch-hb', [
+      // C (祝你生日快樂)
+      [48, 1, 5, 'C', 0, 'left'], [52, 1, 3, 'Mi', 0, 'left'], [55, 1, 1, 'Sol', 0, 'left'],
+      // G
+      [43, 1, 5, 'G', 1, 'left'], [47, 1, 3, 'Ti', 1, 'left'], [50, 1, 1, 'Re', 1, 'left'],
+      // G -> C
+      [43, 1, 5, 'G', 2, 'left'], [50, 1, 1, 'Re', 2, 'left'], [48, 1, 3, 'C', 2, 'left'],
+      // F
+      [41, 1, 5, 'F', 3, 'left'], [45, 1, 3, 'La', 3, 'left'], [48, 1, 1, 'Do', 3, 'left'],
+      // C -> G -> C
+      [48, 1, 5, 'C', 4, 'left'], [55, 1, 1, 'G', 4, 'left'], [48, 2, 5, '慶生！', 5, 'left'],
+    ]),
+  },
+  {
+    id: 'chord-c-f-g-c-cadence',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 7：黃金終止式 I-IV-V-I (C-F-G-C 順手轉換)》',
+    titleEn: 'Chord Lab 7: Golden Cadence I-IV-V-I',
+    subtitle: '90% 兒歌都用的黃金三大和弦！學會轉位就近連接不手忙腳亂！',
+    composerOrOrigin: '古典與流行基礎和聲學',
+    character: 'eli_lion',
+    characterPrompt: 'C → F → G → C 是音樂世界最穩固的三大支柱，轉位連接超順手！',
+    characterPromptEn: 'Master the essential I-IV-V-I cadence with smooth hand shifts!',
+    bpm: 76,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '正三和弦 I-IV-V-I 轉位連接與低音進行',
+    description: '透過 C-F-G-C 四小節循環，建立最紮實的大調和聲基礎。',
+    difficulty: 2,
+    targetAge: 5,
+    notes: buildChordNotes('ch-cad', [
+      // I: C (C-E-G)
+      [48, 1, 5, 'I:C', 0, 'left'], [52, 1, 3, 'E', 0, 'left'], [55, 2, 1, 'G', 0, 'left'],
+      // IV: F/C (C-F-A)
+      [48, 1, 5, 'IV:C', 1, 'left'], [53, 1, 2, 'F', 1, 'left'], [57, 2, 1, 'A', 1, 'left'],
+      // V: G/B (B-D-G)
+      [47, 1, 5, 'V:B', 2, 'left'], [50, 1, 3, 'D', 2, 'left'], [55, 2, 1, 'G', 2, 'left'],
+      // I: C (C-E-G-C)
+      [48, 1, 5, 'I:C', 3, 'left'], [52, 1, 3, 'E', 3, 'left'], [55, 1, 2, 'G', 3, 'left'], [60, 1, 1, '完滿！', 3, 'left'],
+    ]),
+  },
+
+  // --- Age 6 (+4 流行與古典實用伴奏) ---
+  {
+    id: 'chord-pop-1564',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 8：流行萬能 1-5-6-4 和弦進行 (C-G-Am-F)》',
+    titleEn: 'Chord Lab 8: Pop Magic 1-5-6-4 (C-G-Am-F)',
+    subtitle: '數百首熱門流行歌與迪士尼電影都在用的「萬能魔法和弦」！',
+    composerOrOrigin: '現代流行鋼琴伴奏聖經',
+    character: 'kai',
+    characterPrompt: 'C → G → Am → F！學會這組神級進行，你也能彈出迪士尼電影配樂感！',
+    characterPromptEn: 'Unlock hundreds of pop & movie hits with C-G-Am-F!',
+    bpm: 80,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '流行 1-5-6-4 和弦進行與穩定律動',
+    description: '實戰最受歡迎的 C-G-Am-F 四和弦分解伴奏，彈起來瞬間充滿明星感！',
+    difficulty: 3,
+    targetAge: 6,
+    notes: buildChordNotes('ch-pop', [
+      // C (1)
+      [48, 1, 5, 'C', 0, 'left'], [55, 1, 1, 'G', 0, 'left'], [52, 1, 3, 'E', 0, 'left'], [55, 1, 1, 'G', 0, 'left'],
+      // G (5)
+      [43, 1, 5, 'G', 1, 'left'], [50, 1, 1, 'D', 1, 'left'], [47, 1, 3, 'B', 1, 'left'], [50, 1, 1, 'D', 1, 'left'],
+      // Am (6)
+      [45, 1, 5, 'Am', 2, 'left'], [52, 1, 1, 'E', 2, 'left'], [48, 1, 3, 'C', 2, 'left'], [52, 1, 1, 'E', 2, 'left'],
+      // F (4)
+      [41, 1, 5, 'F', 3, 'left'], [48, 1, 1, 'C', 3, 'left'], [45, 1, 3, 'A', 3, 'left'], [48, 1, 1, 'C！', 3, 'left'],
+    ]),
+  },
+  {
+    id: 'chord-waltz-arpeggio',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 9：華爾滋 3/4 拍分解和弦伴奏 (蓬-恰-恰流水)》',
+    titleEn: 'Chord Lab 9: Waltz 3/4 Arpeggio Accompaniment',
+    subtitle: '優雅宮廷舞會必備！左手一拍低音、兩拍輕巧和弦如波浪起伏！',
+    composerOrOrigin: '維也納圓舞曲伴奏實戰',
+    character: 'guanguan_bunny',
+    characterPrompt: '一二三、一二三！第一拍深沉穩重，二三拍輕盈跳起像在宮廷跳舞！',
+    characterPromptEn: 'Sway gracefully: deep beat 1, feather-light beats 2 & 3!',
+    bpm: 82,
+    timeSignature: [3, 4],
+    keySignature: 'C Major',
+    focusSkill: '三拍子強弱弱律動與左手跨度分解',
+    description: '適用《小白花》、《搖籃曲》等所有三拍子名曲的百搭左手伴奏。',
+    difficulty: 3,
+    targetAge: 6,
+    notes: buildChordNotes('ch-waltz', [
+      // C
+      [48, 1, 5, '蓬(C)', 0, 'left'], [52, 1, 3, '恰', 0, 'left'], [55, 1, 1, '恰', 0, 'left'],
+      // Am
+      [45, 1, 5, '蓬(Am)', 1, 'left'], [48, 1, 3, '恰', 1, 'left'], [52, 1, 1, '恰', 1, 'left'],
+      // Dm
+      [50, 1, 5, '蓬(Dm)', 2, 'left'], [53, 1, 3, '恰', 2, 'left'], [57, 1, 1, '恰', 2, 'left'],
+      // G -> C
+      [43, 1, 5, '蓬(G)', 3, 'left'], [47, 1, 3, '恰', 3, 'left'], [50, 1, 1, '恰', 3, 'left'],
+      [48, 3, 5, '舞會！', 4, 'left'],
+    ]),
+  },
+  {
+    id: 'chord-alberti-bass',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 10：莫札特阿爾貝提低音 (Alberti Bass 1-5-3-5)》',
+    titleEn: 'Chord Lab 10: Mozart Alberti Bass (Low-High-Mid-High)',
+    subtitle: '莫札特奏鳴曲最經典的左手織體！低-高-中-高流暢滾動不停歇！',
+    composerOrOrigin: '古典樂派標準左手伴奏型',
+    character: 'sanjuro',
+    characterPrompt: '低-高-中-高！手腕像畫小圓圈一樣輕鬆轉動，左手絕不僵硬！',
+    characterPromptEn: 'Rotate your wrist smoothly: Low-High-Mid-High like Mozart!',
+    bpm: 86,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '阿爾貝提低音 (5-1-3-1) 手腕旋轉與均勻控音',
+    description: '進階古典小奏鳴曲必修左手伴奏，徹底釋放左手靈活度！',
+    difficulty: 3,
+    targetAge: 6,
+    notes: buildChordNotes('ch-alb', [
+      // C: C-G-E-G
+      [48, 0.5, 5, '低C', 0, 'left'], [55, 0.5, 1, '高G', 0, 'left'], [52, 0.5, 3, '中E', 0, 'left'], [55, 0.5, 1, '高G', 0, 'left'],
+      [48, 0.5, 5, 'C', 0, 'left'], [55, 0.5, 1, 'G', 0, 'left'], [52, 0.5, 3, 'E', 0, 'left'], [55, 0.5, 1, 'G', 0, 'left'],
+      // F/C: C-A-F-A
+      [48, 0.5, 5, 'C', 1, 'left'], [57, 0.5, 1, 'A', 1, 'left'], [53, 0.5, 2, 'F', 1, 'left'], [57, 0.5, 1, 'A', 1, 'left'],
+      // G7/B: B-G-F-G
+      [47, 0.5, 5, 'B', 2, 'left'], [55, 0.5, 1, 'G', 2, 'left'], [53, 0.5, 2, 'F', 2, 'left'], [55, 0.5, 1, 'G', 2, 'left'],
+      // Resolve C
+      [48, 2, 5, '莫札特！', 3, 'left'],
+    ]),
+  },
+  {
+    id: 'chord-major-arpeggio-run',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 11：C-F-G 大調分解琶音跑動》',
+    titleEn: 'Chord Lab 11: C-F-G Major Arpeggio Flow',
+    subtitle: '串聯 C、F、G 三大調完整琶音！像彩虹劃過整個鋼琴鍵盤！',
+    composerOrOrigin: 'Kai Piano 進階琶音實戰',
+    character: 'gaga_duck',
+    characterPrompt: '從 Do-Mi-Sol-Do 飛躍到 Fa-La-Do-Fa，手腕水平平移超流暢！',
+    characterPromptEn: 'Glide horizontally across C, F, and G major arpeggios!',
+    bpm: 84,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '四音八度琶音 (1-2-3-5) 與把位平移',
+    description: '訓練大調四音琶音的準確指距與連貫音色。',
+    difficulty: 3,
+    targetAge: 6,
+    notes: buildChordNotes('ch-arp', [
+      // C major
+      [60, 1, 1, 'C', 0, 'right'], [64, 1, 2, 'E', 0, 'right'], [67, 1, 3, 'G', 0, 'right'], [72, 1, 5, 'C5', 0, 'right'],
+      // F major
+      [65, 1, 1, 'F', 1, 'right'], [69, 1, 2, 'A', 1, 'right'], [72, 1, 3, 'C5', 1, 'right'], [77, 1, 5, 'F5', 1, 'right'],
+      // G major
+      [67, 1, 1, 'G', 2, 'right'], [71, 1, 2, 'B', 2, 'right'], [74, 1, 3, 'D5', 2, 'right'], [79, 1, 5, 'G5', 2, 'right'],
+      // Resolve C
+      [72, 1, 5, 'C5', 3, 'right'], [67, 1, 3, 'G', 3, 'right'], [64, 1, 2, 'E', 3, 'right'], [60, 1, 1, '彩虹！', 3, 'right'],
+    ]),
+  },
+
+  // --- Age 7 (+3 大師和弦與琶音實戰) ---
+  {
+    id: 'chord-canon-progression',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 12：帕海貝爾卡農經典八和弦進行 (C-G-Am-Em-F-C-F-G)》',
+    titleEn: 'Chord Lab 12: Pachelbel Canon 8-Chord Progression',
+    subtitle: '三百年不敗的傳奇八和弦！學會這條進行就能即興演奏卡農！',
+    composerOrOrigin: '帕海貝爾經典和聲進行',
+    character: 'kai',
+    characterPrompt: 'C-G-Am-Em-F-C-F-G！感受低音一步步下行的神聖建築感！',
+    characterPromptEn: 'Play the timeless 8-chord Canon bassline with poise!',
+    bpm: 78,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '八小節古典卡農和聲進行與低音線條',
+    description: '音樂史最著名的八和弦進行，打通古典與現代流行伴奏的任督二脈！',
+    difficulty: 4,
+    targetAge: 7,
+    notes: buildChordNotes('ch-canon', [
+      // C -> G
+      [48, 1, 5, 'C', 0, 'left'], [55, 1, 1, 'G', 0, 'left'], [43, 1, 5, 'G', 0, 'left'], [50, 1, 1, 'D', 0, 'left'],
+      // Am -> Em
+      [45, 1, 5, 'Am', 1, 'left'], [52, 1, 1, 'E', 1, 'left'], [40, 1, 5, 'Em', 1, 'left'], [47, 1, 1, 'B', 1, 'left'],
+      // F -> C
+      [41, 1, 5, 'F', 2, 'left'], [48, 1, 1, 'C', 2, 'left'], [48, 1, 5, 'C', 2, 'left'], [52, 1, 3, 'E', 2, 'left'],
+      // F -> G -> C
+      [41, 1, 5, 'F', 3, 'left'], [48, 1, 1, 'C', 3, 'left'], [43, 1, 5, 'G', 3, 'left'], [50, 1, 1, 'D', 3, 'left'],
+      [48, 4, 5, '卡農！', 4, 'left'],
+    ]),
+  },
+  {
+    id: 'chord-ballad-broken-8th',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 13：抒情流行鋼琴左手八分音符分解伴奏》',
+    titleEn: 'Chord Lab 13: Pop Ballad Broken 8th Accompaniment',
+    subtitle: '根音-五音-八度-十度 (1-5-8-10)！最夢幻的現代抒情鋼琴伴奏！',
+    composerOrOrigin: '現代流行鋼琴實戰必學',
+    character: 'guanguan_bunny',
+    characterPrompt: '左手輕柔跨過八度，像夜晚的湖面漣漪一圈圈盪開！',
+    characterPromptEn: 'Flow across root-5th-octave-10th like a modern ballad pianist!',
+    bpm: 76,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '流行抒情 1-5-8-10 寬音域分解伴奏與手腕轉移',
+    description: '現代流行歌曲與動畫配樂最常聽見的夢幻左手伴奏公式。',
+    difficulty: 4,
+    targetAge: 7,
+    notes: buildChordNotes('ch-bal', [
+      // C: C3-G3-C4-E4
+      [48, 0.5, 5, 'C3', 0, 'left'], [55, 0.5, 2, 'G3', 0, 'left'], [60, 0.5, 1, 'C4', 0, 'left'], [64, 1.5, 2, 'E4', 0, 'left'],
+      [60, 1, 1, 'C4', 0, 'left'],
+      // Am: A2-E3-A3-C4
+      [45, 0.5, 5, 'A2', 1, 'left'], [52, 0.5, 2, 'E3', 1, 'left'], [57, 0.5, 1, 'A3', 1, 'left'], [60, 1.5, 2, 'C4', 1, 'left'],
+      [57, 1, 1, 'A3', 1, 'left'],
+      // F: F2-C3-F3-A3 -> G: G2-D3-G3-B3
+      [41, 0.5, 5, 'F2', 2, 'left'], [48, 0.5, 2, 'C3', 2, 'left'], [53, 0.5, 1, 'F3', 2, 'left'], [57, 1.5, 2, 'A3', 2, 'left'],
+      [43, 0.5, 5, 'G2', 3, 'left'], [50, 0.5, 2, 'D3', 3, 'left'], [55, 0.5, 1, 'G3', 3, 'left'], [48, 2.5, 5, '夢幻！', 3, 'left'],
+    ]),
+  },
+  {
+    id: 'chord-major-minor-arpeggios',
+    category: 'hanon',
+    subCategory: 'chord',
+    title: '《和弦實戰 14：大小調八度華麗琶音實戰 (C / Am / F / G)》',
+    titleEn: 'Chord Lab 14: Grand Major & Minor Arpeggios',
+    subtitle: '雙手貫通四大常用和弦的華麗上下行琶音！展現大師級演奏風範！',
+    composerOrOrigin: '皇家音樂廳大師琶音訓練',
+    character: 'eli_lion',
+    characterPrompt: 'C、Am、F、G 華麗大琶音一氣呵成！聽見自己像真正的音樂會鋼琴家！',
+    characterPromptEn: 'Sweep boldly through C, Am, F, and G concert arpeggios!',
+    bpm: 88,
+    timeSignature: [4, 4],
+    keySignature: 'C Major',
+    focusSkill: '大小調高速琶音串接與音色統一',
+    description: '綜合檢驗 C、Am、F、G 四大核心和弦的快速琶音駕馭力。',
+    difficulty: 5,
+    targetAge: 7,
+    notes: buildChordNotes('ch-gm', [
+      // C up
+      [60, 0.5, 1, 'C', 0, 'right'], [64, 0.5, 2, 'E', 0, 'right'], [67, 0.5, 3, 'G', 0, 'right'], [72, 0.5, 5, 'C5', 0, 'right'],
+      // Am down
+      [76, 0.5, 5, 'E5', 0, 'right'], [72, 0.5, 3, 'C5', 0, 'right'], [69, 0.5, 2, 'A', 0, 'right'], [64, 0.5, 1, 'E', 0, 'right'],
+      // F up
+      [65, 0.5, 1, 'F', 1, 'right'], [69, 0.5, 2, 'A', 1, 'right'], [72, 0.5, 3, 'C5', 1, 'right'], [77, 0.5, 5, 'F5', 1, 'right'],
+      // G down
+      [79, 0.5, 5, 'G5', 1, 'right'], [74, 0.5, 3, 'D5', 1, 'right'], [71, 0.5, 2, 'B', 1, 'right'], [67, 0.5, 1, 'G', 1, 'right'],
+      // Grand finish
+      [60, 1, 1, 'C', 2, 'right'], [67, 1, 3, 'G', 2, 'right'], [72, 2, 5, '大師！', 2, 'right'],
+    ]),
   },
 ];

@@ -23,6 +23,9 @@ interface NavbarProps {
   className?: string;
   isImmersiveMode?: boolean;
   onToggleFullscreen?: () => void;
+  isVipUnlocked?: boolean;
+  onOpenVipModal?: () => void;
+  onReplaySplash?: () => void;
 }
 
 const RAIL_ITEMS: Array<{ id: NavTabId; icon: string; label: string; title: string }> = [
@@ -51,6 +54,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   className = '',
   isImmersiveMode = false,
   onToggleFullscreen,
+  isVipUnlocked = false,
+  onOpenVipModal,
+  onReplaySplash,
 }) => {
   const { isInstallable, isInstalled, install } = usePWAInstall();
   const [showIPadModal, setShowIPadModal] = useState(false);
@@ -228,7 +234,31 @@ export const Navbar: React.FC<NavbarProps> = ({
         <span className="text-xs text-emerald-600 font-black">➔</span>
       </button>
 
-      {/* 5. PWA 安裝 (若支援) */}
+      {/* 5. 重播進場動畫 */}
+      {onReplaySplash && (
+        <button
+          onClick={() => {
+            setShowToolsDropdown(false);
+            onReplaySplash();
+          }}
+          className="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-amber-50 transition text-left group"
+        >
+          <span className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+            ✨
+          </span>
+          <div className="flex-1 min-w-0">
+            <span className="text-sm font-black text-amber-950 block leading-tight">
+              重播進場歡迎動畫
+            </span>
+            <span className="text-[11px] text-amber-700 font-bold block truncate">
+              再次欣賞 Kai 彩虹琴鍵登場
+            </span>
+          </div>
+          <span className="text-xs text-amber-600 font-black">➔</span>
+        </button>
+      )}
+
+      {/* 6. PWA 安裝 (若支援) */}
       {isInstallable && (
         <button
           onClick={() => {
@@ -261,26 +291,25 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="皇家音樂廳側邊導覽軌"
           className={`hidden md:flex md:w-[72px] md:flex-col md:items-center md:justify-between shrink-0 sticky top-0 h-screen py-2.5 px-1.5 bg-gradient-to-b from-[#13193b] via-[#0e132b] to-[#0a0e22] border-r border-[#e6c27a]/45 shadow-[6px_0_24px_rgba(4,6,18,0.55)] text-[#fffbf2] select-none z-40 ${className || ''}`}
         >
-          {/* Top: 3D Fox Conductor Kai Medallion Logo */}
+          {/* Top: Frameless Transparent Kai Piano Logo (already includes Kai Piano wordmark!) */}
           <button
             type="button"
-            onClick={() => onSelectTab('map')}
-            title="Kai Piano 鋼琴大冒險 · 回到冒險地圖"
-            className="group relative flex flex-col items-center focus:outline-none shrink-0"
+            onClick={() => {
+              if (currentTab === 'map' && onReplaySplash) {
+                onReplaySplash();
+              } else {
+                onSelectTab('map');
+              }
+            }}
+            title="Kai Piano 鋼琴大冒險 · 回到冒險地圖（在首頁點擊可重播進場動畫）"
+            className="group relative flex items-center justify-center focus:outline-none shrink-0 transition-transform hover:scale-105 active:scale-95"
           >
-            <div className="w-11 h-11 rounded-full p-0.5 bg-gradient-to-br from-[#fde68a] via-[#e6c27a] to-[#d97706] shadow-[0_0_14px_rgba(245,158,11,0.45)] group-hover:scale-105 transition-transform">
-              <div className="w-full h-full rounded-full overflow-hidden bg-[#0e132b]">
-                <img
-                  src={`${import.meta.env.BASE_URL}images/kai/kai_welcome.png`}
-                  alt="Kai 音樂廳指揮家"
-                  className="w-full h-full object-cover object-top"
-                  draggable={false}
-                />
-              </div>
-            </div>
-            <span className="mt-0.5 text-[9px] font-black tracking-wider text-[#e6c27a] leading-none">
-              KAI PIANO
-            </span>
+            <img
+              src={`${import.meta.env.BASE_URL}images/logo/kai_piano_logo.png`}
+              alt="Kai Piano 鋼琴大冒險"
+              className="w-[62px] h-[62px] object-contain drop-shadow-[0_3px_10px_rgba(253,230,138,0.35)]"
+              draggable={false}
+            />
           </button>
 
           {/* Center: 8 Compact Icon+2-char Navigation Buttons (Fits cleanly in 768px height!) */}
@@ -310,8 +339,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Bottom: Compact Check-in Badge + Quick Tools Popover (opens to the right!) */}
+          {/* Bottom: VIP Crown Entry + Compact Check-in Badge + Quick Tools Popover */}
           <div className="flex flex-col items-center gap-1 shrink-0 w-full">
+            {onOpenVipModal && (
+              <button
+                type="button"
+                onClick={onOpenVipModal}
+                title={isVipUnlocked ? '已解鎖 Kai Piano VIP 完整會員' : '升級 Kai Piano VIP 完整成長計畫'}
+                className={`w-[58px] py-1 rounded-2xl border flex flex-col items-center justify-center transition active:scale-95 ${
+                  isVipUnlocked
+                    ? 'bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-500 text-[#0e132b] border-white shadow-md shadow-amber-400/40 font-black'
+                    : 'bg-gradient-to-b from-[#fcd34d]/20 to-[#d97706]/25 hover:from-[#fcd34d]/35 hover:to-[#d97706]/35 text-[#fde68a] border-[#e6c27a] font-black'
+                }`}
+              >
+                <span className="text-sm leading-none">👑</span>
+                <span className="mt-0.5 text-[9.5px] font-black leading-none">
+                  {isVipUnlocked ? 'VIP✓' : 'VIP'}
+                </span>
+              </button>
+            )}
             {onOpenCheckInModal && (
               <button
                 type="button"
@@ -357,23 +403,39 @@ export const Navbar: React.FC<NavbarProps> = ({
         <header className="md:hidden sticky top-0 z-40 h-11 px-3 flex items-center justify-between bg-[#0e132b]/95 backdrop-blur-xl border-b border-[#e6c27a]/40 shadow-[0_4px_16px_rgba(4,6,18,0.45)] text-[#fffbf2] select-none shrink-0">
           <button
             type="button"
-            onClick={() => onSelectTab('map')}
-            className="flex items-center gap-2 focus:outline-none"
+            onClick={() => {
+              if (currentTab === 'map' && onReplaySplash) {
+                onReplaySplash();
+              } else {
+                onSelectTab('map');
+              }
+            }}
+            title="回到首頁（在首頁點擊可重播進場動畫）"
+            className="flex items-center focus:outline-none active:scale-95 transition-transform"
           >
-            <div className="w-7 h-7 rounded-full p-0.5 bg-gradient-to-br from-[#fde68a] to-[#d97706] shrink-0">
-              <img
-                src={`${import.meta.env.BASE_URL}images/kai/kai_welcome.png`}
-                alt="Kai"
-                className="w-full h-full rounded-full object-cover object-top bg-[#0e132b]"
-                draggable={false}
-              />
-            </div>
-            <span className="font-display text-sm font-extrabold tracking-wide text-[#e6c27a]">
-              Kai Piano
-            </span>
+            <img
+              src={`${import.meta.env.BASE_URL}images/logo/kai_piano_logo.png`}
+              alt="Kai Piano 鋼琴大冒險"
+              className="h-9 w-auto object-contain drop-shadow-[0_2px_6px_rgba(253,230,138,0.3)]"
+              draggable={false}
+            />
           </button>
 
           <div className="flex items-center gap-1.5">
+            {onOpenVipModal && (
+              <button
+                type="button"
+                onClick={onOpenVipModal}
+                className={`flex items-center gap-1 px-2 py-1 rounded-xl border text-[11px] font-black transition active:scale-95 ${
+                  isVipUnlocked
+                    ? 'bg-gradient-to-b from-[#fde68a] to-[#f59e0b] text-[#0e132b] border-white'
+                    : 'bg-[#171e42] text-[#fde68a] border-[#e6c27a]'
+                }`}
+              >
+                <span>👑</span>
+                <span>{isVipUnlocked ? 'VIP✓' : 'VIP'}</span>
+              </button>
+            )}
             {onOpenCheckInModal && (
               <button
                 type="button"
@@ -498,8 +560,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <span className="text-2xl">🎹</span>
                 <div>
-                  <div className="text-sm font-black">全曲與哈農</div>
-                  <div className="text-[11px] opacity-80">28 首世界名曲</div>
+                  <div className="text-sm font-black">名曲與和弦</div>
+                  <div className="text-[11px] opacity-80">50首名曲・30首和弦</div>
                 </div>
               </button>
 
