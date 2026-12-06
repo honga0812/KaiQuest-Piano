@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --color-concert-navy: #0e132b;
+  --color-velvet-indigo: #171e42;
+  --color-velvet-burgundy: #2a1026;
+  --color-ivory-paper: #fffbf2;
+  --color-ivory-warm: #faf3e0;
+  --color-champagne-gold: #e6c27a;
+  --color-royal-gold: #f59e0b;
+  --color-antique-brass: #b45309;
+  --color-crimson-felt: #9f1239;
+  --color-espresso-ink: #1e1b3a;
+  --color-emerald-stage: #10b981;
+
+  --font-display: "Songti TC", "Noto Serif TC", Georgia, serif;
+}
+
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
@@ -9,6 +25,8 @@
   body {
     touch-action: manipulation;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background: radial-gradient(ellipse at 50% 0%, #1d2452 0%, #0e132b 58%, #090c1c 100%);
+    background-attachment: fixed;
   }
 }
 
@@ -249,4 +267,52 @@
 
 .animate-flower-dust {
   animation: flowerDustFloat 2.4s ease-out infinite;
+}
+
+
+/* ========================================================================= */
+/* Kai Piano · Royal Concert Hall Design System                              */
+/* ========================================================================= */
+.concert-hero-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 90% at 50% 0%, rgba(246, 207, 120, 0.24) 0%, rgba(246, 207, 120, 0.05) 48%, transparent 74%),
+    linear-gradient(122deg, rgba(255, 224, 150, 0.11) 0%, rgba(255, 224, 150, 0.03) 26%, transparent 44%),
+    linear-gradient(238deg, rgba(255, 224, 150, 0.11) 0%, rgba(255, 224, 150, 0.03) 26%, transparent 44%),
+    linear-gradient(180deg, #1b2247 0%, #141a3a 60%, #0f1430 100%);
+  border-bottom: 1.5px solid rgba(230, 194, 122, 0.48);
+  box-shadow: 0 20px 50px rgba(4, 6, 18, 0.55);
+}
+
+.velvet-proscenium {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 55%),
+    linear-gradient(180deg, #2a1026 0%, #17122e 55%, #0e132b 100%);
+}
+
+.concert-ribbon {
+  background: linear-gradient(180deg, rgba(22, 29, 64, 0.92) 0%, rgba(14, 19, 43, 0.96) 100%);
+  border: 1.5px solid rgba(230, 194, 122, 0.45);
+  box-shadow: 0 12px 30px rgba(4, 6, 18, 0.45), inset 0 1px 0 rgba(255, 251, 242, 0.14);
+}
+
+.gold-filigree {
+  border: 1.5px solid rgba(230, 194, 122, 0.45);
+  box-shadow: 0 18px 42px rgba(4, 6, 18, 0.45), inset 0 1px 0 rgba(255, 251, 242, 0.22);
+}
+
+.ivory-card {
+  background: linear-gradient(180deg, #fffdf8 0%, #faf3e0 100%);
+  border: 2px solid #e6c27a;
+  color: #1e1b3a;
+  box-shadow:
+    0 0 26px rgba(230, 194, 122, 0.16),
+    0 14px 32px rgba(5, 8, 22, 0.44),
+    inset 0 1px 0 #ffffff;
+}
+
+.ivory-subpill {
+  background: linear-gradient(180deg, #faf4e6 0%, #f3ead4 100%);
+  border: 1px solid rgba(217, 179, 102, 0.52);
 }

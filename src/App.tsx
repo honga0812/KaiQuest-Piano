@@ -17,6 +17,7 @@ import { BadgesView } from './components/views/BadgesView';
 import { FullSongVirtuosoView } from './components/views/FullSongVirtuosoView';
 import { MusicTheoryView } from './components/views/MusicTheoryView';
 import { RhythmCatchView } from './components/views/RhythmCatchView';
+import { StaffShooterView } from './components/views/StaffShooterView';
 import { FirstTimeFlowModal } from './components/modals/FirstTimeFlowModal';
 import { SettingsCalibrateModal } from './components/modals/SettingsCalibrateModal';
 import { ScaleRecognitionModal } from './components/modals/ScaleRecognitionModal';
@@ -27,10 +28,12 @@ import { useDailyPracticeTimer } from './hooks/useDailyPracticeTimer';
 import { getPublicShareUrl, isDevUrl } from './utils/safariShare';
 import { BackgroundMusicPlayer } from './components/common/BackgroundMusicPlayer';
 import { speechGuide } from './utils/speechGuide';
+import { pianoSynth } from './audio/pianoSynthesizer';
+import { midiAdapter } from './audio/midiAdapter';
 
 export default function App() {
   const [progress, setProgress] = useState<UserProgress>(loadUserProgress);
-  const [currentTab, setCurrentTab] = useState<'map' | 'lesson' | 'concert' | 'gym' | 'rhythm' | 'freeplay' | 'badges' | 'theory'>('map');
+  const [currentTab, setCurrentTab] = useState<'map' | 'lesson' | 'concert' | 'gym' | 'rhythm' | 'shooter' | 'freeplay' | 'badges' | 'theory'>('map');
   const [activeLesson, setActiveLesson] = useState<Lesson>(LESSONS_DATABASE[0]);
   const [showFirstTimeModal, setShowFirstTimeModal] = useState<boolean>(false);
   const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
@@ -73,11 +76,21 @@ export default function App() {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
+    // Preload real sampled grand piano timbre in background
+    (pianoSynth as { preloadSamples?: () => Promise<void> }).preloadSamples?.().catch(() => {});
+
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  // Auto-start MIDI listener whenever user input mode is set to 'midi'
+  useEffect(() => {
+    if (progress.selectedInputMode === 'midi') {
+      (midiAdapter as { ensureStarted?: () => Promise<boolean> }).ensureStarted?.().catch(() => {});
+    }
+  }, [progress.selectedInputMode]);
 
   const isAppleDevice = () => {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
@@ -201,10 +214,29 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-50 text-slate-800 flex flex-col font-sans select-none overflow-x-hidden ${isImmersiveMode ? 'h-screen overflow-hidden' : ''}`}>
+    <div className={`min-h-screen bg-[radial-gradient(ellipse_at_50%_0%,#1d2452_0%,#0e132b_58%,#090c1c_100%)] text-slate-800 flex flex-col md:flex-row font-sans select-none overflow-x-hidden ${isImmersiveMode ? 'h-screen overflow-hidden' : ''}`}>
+      {/* Option B: Left 72px Royal Velvet Side-Rail on Tablet/Desktop + Slim 44px Header & 5-Tab Bottom Bar on Mobile */}
+      <Navbar
+        currentTab={currentTab}
+        onSelectTab={(tab) => setCurrentTab(tab)}
+        userAge={progress.userAge}
+        onSelectAge={handleUpdateAge}
+        inputMode={progress.selectedInputMode}
+        onOpenCalibration={() => setShowSettingsModal(true)}
+        onOpenScaleModal={() => setShowScaleModal(true)}
+        onOpenCheckInModal={() => setShowDailyCheckInModal(true)}
+        streakCount={currentStreak}
+        isTodayQualified={isTodayQualified}
+        todayPracticeSeconds={todaySeconds}
+        isImmersiveMode={isImmersiveMode}
+        onToggleFullscreen={handleToggleFullscreen}
+      />
+
+      {/* Right Stage Column (100% full height on md+!) */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen md:h-screen md:overflow-hidden">
       {/* 401 Notice Banner if standalone on ais-dev */}
       {showDevNotice && (
-        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 text-white px-4 py-2.5 text-xs md:text-sm font-bold flex flex-wrap items-center justify-between gap-3 shadow-lg z-50 animate-fade-in">
+        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 text-white px-4 py-2 text-xs md:text-sm font-bold flex flex-wrap items-center justify-between gap-3 shadow-lg z-50 animate-fade-in shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-base">💡</span>
             <span>如果在 iPad Safari 遇到「401 發生錯誤的頁面」，請使用免登入的專用共享網址！</span>
@@ -229,7 +261,7 @@ export default function App() {
 
       {/* Offline Mode Indicator */}
       {!isOnline && (
-        <div className="bg-amber-400 text-amber-950 px-4 py-2 text-sm font-black text-center z-50 shadow-sm animate-pulse">
+        <div className="bg-amber-400 text-amber-950 px-4 py-1.5 text-xs md:text-sm font-black text-center z-50 shadow-sm animate-pulse shrink-0">
           離線模式啟動中 — PWA 快取已就緒，您可以隨時離線彈奏鋼琴！
         </div>
       )}
@@ -291,25 +323,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Navbar (header hides in immersive mode, but TabletDockDrawer stays available) */}
-      <Navbar
-        currentTab={currentTab}
-        onSelectTab={(tab) => setCurrentTab(tab)}
-        userAge={progress.userAge}
-        onSelectAge={handleUpdateAge}
-        inputMode={progress.selectedInputMode}
-        onOpenCalibration={() => setShowSettingsModal(true)}
-        onOpenScaleModal={() => setShowScaleModal(true)}
-        onOpenCheckInModal={() => setShowDailyCheckInModal(true)}
-        streakCount={currentStreak}
-        isTodayQualified={isTodayQualified}
-        todayPracticeSeconds={todaySeconds}
-        isImmersiveMode={isImmersiveMode}
-        onToggleFullscreen={handleToggleFullscreen}
-      />
-
       {/* Main Content Area */}
-      <main className={`flex-1 flex flex-col items-stretch justify-start w-full ${currentTab === 'lesson' ? 'overflow-y-auto lg:overflow-hidden' : 'overflow-y-auto'} ${isImmersiveMode ? 'pt-2' : ''}`}>
+      <main className={`flex-1 min-w-0 flex flex-col items-stretch justify-start w-full ${currentTab === 'lesson' ? 'overflow-y-auto md:overflow-hidden' : 'overflow-y-auto'} ${isImmersiveMode ? 'pt-2' : ''}`}>
         {currentTab === 'map' && (
           <CourseMapView
             progress={progress}
@@ -317,6 +332,7 @@ export default function App() {
             onOpenConcert={() => setCurrentTab('concert')}
             onOpenGym={() => setCurrentTab('gym')}
             onOpenRhythm={() => setCurrentTab('rhythm')}
+            onOpenShooter={() => setCurrentTab('shooter')}
             onSelectAge={handleUpdateAge}
           />
         )}
@@ -331,7 +347,7 @@ export default function App() {
         )}
 
         {currentTab === 'theory' && (
-          <MusicTheoryView />
+          <MusicTheoryView inputMode={progress.selectedInputMode} />
         )}
 
         {currentTab === 'concert' && (
@@ -356,6 +372,13 @@ export default function App() {
           />
         )}
 
+        {currentTab === 'shooter' && (
+          <StaffShooterView
+            onBackToMap={() => setCurrentTab('map')}
+            inputMode={progress.selectedInputMode}
+          />
+        )}
+
         {currentTab === 'freeplay' && (
           <FreePlayView
             inputMode={progress.selectedInputMode}
@@ -369,6 +392,7 @@ export default function App() {
           />
         )}
       </main>
+      </div>
 
       {/* First Time Onboarding & 4-Step Calibration Wizard */}
       <FirstTimeFlowModal

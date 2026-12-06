@@ -125,56 +125,52 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
     }, 4500);
   };
 
-  // Build SVG path data connecting all stations cleanly and smoothly
-  const pathD = stations.reduce((acc, curr, idx) => {
-    if (idx === 0) return `M ${curr.x} ${curr.y}`;
-    const prev = stations[idx - 1];
-    // Straight line for same y or x, smooth bezier curve for transitions
-    if (prev.y === curr.y) {
-      return `${acc} L ${curr.x} ${curr.y}`;
+  // Build smooth Catmull-Rom -> Cubic Bezier SVG path connecting all 12 stations organically
+  const pathD = (() => {
+    if (stations.length === 0) return '';
+    if (stations.length === 1) return `M ${stations[0].x} ${stations[0].y}`;
+    let d = `M ${stations[0].x} ${stations[0].y}`;
+    for (let i = 0; i < stations.length - 1; i++) {
+      const p0 = stations[Math.max(0, i - 1)];
+      const p1 = stations[i];
+      const p2 = stations[i + 1];
+      const p3 = stations[Math.min(stations.length - 1, i + 2)];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x} ${p2.y}`;
     }
-    const midX = (prev.x + curr.x) / 2;
-    const midY = (prev.y + curr.y) / 2;
-    return `${acc} Q ${prev.x} ${curr.y} ${curr.x} ${curr.y}`;
-  }, '');
+    return d;
+  })();
+
+  const isSymphony = currentTheme.artStyle === 'symphony';
 
   return (
     <div
-      className={`relative w-full rounded-3xl overflow-hidden border-3 border-amber-300 shadow-xl bg-gradient-to-b from-sky-300 via-sky-100 to-amber-50 select-none ${className}`}
+      className={`relative w-full rounded-[24px] overflow-hidden gold-filigree select-none flex flex-col ${className}`}
+      style={{ backgroundColor: currentTheme.skyGradient.to }}
     >
-      {/* Top Map Status Header Bar */}
-      <div className="bg-white/95 border-b-2 border-amber-300 px-3.5 py-2.5 flex items-center justify-between flex-wrap gap-2 text-left shrink-0">
-        <div className="flex items-center gap-2.5">
-          <span className="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl shrink-0 shadow-2xs">
-            {currentAge === 4 ? '🏖️' : currentAge === 5 ? '🌲' : currentAge === 6 ? '🌊' : '⚡'}
+      {/* Floating Compact Corner Overlays (replaces bulky 56px top bar so the map fills 85%+ of viewport!) */}
+      <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 z-20 flex items-start justify-between gap-2">
+        <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#0e132b]/82 backdrop-blur-md border border-[#e6c27a]/50 px-3 py-1 shadow-md">
+          <span className="text-xs font-black text-[#fde68a]">{currentTheme.atmosphereBadge}</span>
+          <span className="hidden md:inline text-[11px] text-[#fffbf2]/80 font-bold">
+            · 點擊發光站點或動物夥伴互動
           </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm md:text-base font-black text-slate-900 block leading-tight">
-                {currentTheme.islandName}
-              </span>
-              <span className="text-xs bg-amber-100 text-amber-900 font-black px-2 py-0.5 rounded-full font-mono">
-                {currentTheme.atmosphereBadge}
-              </span>
-            </div>
-            <span className="text-[11px] md:text-xs text-slate-600 font-bold block">
-              {currentTheme.description}
-            </span>
-          </div>
         </div>
 
-        {/* AI Voice Guide Control & Live Speech Status */}
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="pointer-events-auto flex items-center gap-2">
           {speakingText && (
-            <div className="bg-blue-600 text-white font-black text-xs px-3 py-1.5 rounded-2xl shadow-md flex items-center gap-2 animate-pulse max-w-xs md:max-w-md">
-              <span>🗣️ AI 導覽中：</span>
+            <div className="bg-blue-600/95 backdrop-blur-md text-white font-black text-xs px-3 py-1 rounded-full shadow-md flex items-center gap-1.5 animate-pulse max-w-[200px] sm:max-w-xs">
+              <span>🗣️</span>
               <span className="truncate">{speakingText}</span>
               <button
                 onClick={() => {
                   window.speechSynthesis.cancel();
                   setSpeakingText(null);
                 }}
-                className="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center hover:bg-white/40"
+                className="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center hover:bg-white/40 shrink-0"
                 title="停止語音"
               >
                 ✕
@@ -191,24 +187,24 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
                 setSpeakingText(null);
               }
             }}
-            className={`px-3 py-1.5 rounded-2xl text-xs font-black transition flex items-center gap-1.5 border shadow-xs ${
+            className={`px-2.5 py-1 rounded-full text-xs font-black transition flex items-center gap-1 border shadow-md backdrop-blur-md ${
               isVoiceGuideEnabled
-                ? 'bg-amber-100 text-amber-950 border-amber-300 hover:bg-amber-200'
-                : 'bg-slate-100 text-slate-500 border-slate-300 hover:bg-slate-200'
+                ? 'bg-[#0e132b]/85 text-[#fde68a] border-[#e6c27a]/60 hover:bg-[#171e42]'
+                : 'bg-[#0e132b]/75 text-[#fffbf2]/65 border-white/20 hover:bg-[#171e42]'
             }`}
             title="開啟或關閉 AI 語音導覽朗讀"
           >
             <span>{isVoiceGuideEnabled ? '🔊' : '🔇'}</span>
-            <span>{isVoiceGuideEnabled ? 'AI 語音導覽：開啟' : 'AI 語音導覽：靜音'}</span>
+            <span className="hidden sm:inline">{isVoiceGuideEnabled ? '語音導覽' : '靜音'}</span>
           </button>
         </div>
       </div>
 
-      {/* SVG Cartoon Illustrated Island Map - 100% Zero-Overlap Layout */}
-      <div className="relative w-full aspect-[16/9] min-h-[420px] max-h-[620px]">
+      {/* SVG Cartoon Illustrated Island Map - Full Viewport Showcase (85%+ on iPad 1024x768!) */}
+      <div className="relative w-full min-h-[420px] h-[calc(100vh-175px)] md:h-[calc(100vh-76px)]">
         <svg
           viewBox="0 0 1000 620"
-          className="w-full h-full object-cover"
+          className="w-full h-full"
           preserveAspectRatio="xMidYMid meet"
         >
           <defs>
@@ -223,6 +219,22 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
               <stop offset="100%" stopColor={currentTheme.islandTerrain.roadBorder} />
             </linearGradient>
 
+            <linearGradient id="auroraGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="50%" stopColor="#A855F7" />
+              <stop offset="100%" stopColor="#EC4899" />
+            </linearGradient>
+
+            <linearGradient id="symphonyCurGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FDE047" />
+              <stop offset="100%" stopColor="#F97316" />
+            </linearGradient>
+
+            <linearGradient id="ghibliCurGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FB923C" />
+              <stop offset="100%" stopColor="#EA580C" />
+            </linearGradient>
+
             <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
               <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#0F172A" floodOpacity="0.25" />
             </filter>
@@ -231,62 +243,120 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
             </filter>
           </defs>
 
-          {/* 1. Backdrop Ocean Water */}
+          {/* 1. Backdrop Sky / Ocean */}
           <rect width="1000" height="620" fill="url(#themeSkyGrad)" />
 
-          {/* 2. Custom Themed Island Landmass (Distinct shape for each age band) */}
-          <path
-            d={currentTheme.landmassOuterPath}
-            fill={currentTheme.islandTerrain.outer}
-            stroke="#0F172A"
-            strokeWidth="3.5"
-            filter="url(#strongShadow)"
-          />
-          <path
-            d={currentTheme.landmassInnerPath}
-            fill={currentTheme.islandTerrain.inner}
-            opacity="0.95"
-          />
+          {/* 2. Custom Themed Island Landmass (Ghibli Ages 4-5; Ages 6-7 render multi-island / mountain in Scenery) */}
+          {currentTheme.landmassOuterPath && (
+            <>
+              {/* Subtle 3D cliff lip under Ghibli islands */}
+              <path
+                d={currentTheme.landmassOuterPath}
+                transform="translate(0, 12)"
+                fill={currentTheme.islandTerrain.shoreSand}
+                opacity="0.85"
+                filter="url(#strongShadow)"
+              />
+              <path
+                d={currentTheme.landmassOuterPath}
+                fill={currentTheme.islandTerrain.outer}
+                stroke={currentTheme.islandTerrain.roadBorder}
+                strokeWidth="3"
+              />
+            </>
+          )}
+          {currentTheme.landmassInnerPath && (
+            <path
+              d={currentTheme.landmassInnerPath}
+              fill={currentTheme.islandTerrain.inner}
+              opacity="0.96"
+            />
+          )}
 
-          {/* 3. Thematic Scenery System (Strictly positioned in sky & clearing) */}
+          {/* 3. Thematic Scenery System (Ghibli 4-5yo & Symphony Park 6-7yo) */}
           <IslandThematicScenery theme={currentTheme} />
 
-          {/* 4. Spacious Perimeter Music Road (Rendered BEFORE stations so it never cuts across text) */}
-          <path
-            d={pathD}
-            fill="none"
-            stroke="#0F172A"
-            strokeWidth="18"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity="0.25"
-          />
-          <path
-            d={pathD}
-            fill="none"
-            stroke="url(#roadGrad)"
-            strokeWidth="14"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d={pathD}
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="4.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="10 8"
-            opacity="0.95"
-          />
+          {/* 4. Smooth Musical Adventure Road */}
+          {isSymphony ? (
+            <>
+              {/* Glowing neon outer aura track for Symphony Park */}
+              <path
+                d={pathD}
+                fill="none"
+                stroke={currentTheme.islandTerrain.roadBorder}
+                strokeWidth="22"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.32"
+              />
+              <path
+                d={pathD}
+                fill="none"
+                stroke={currentTheme.islandTerrain.roadBorder}
+                strokeWidth="14"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.92"
+              />
+              <path
+                d={pathD}
+                fill="none"
+                stroke={currentTheme.islandTerrain.roadSurface}
+                strokeWidth="8.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={pathD}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="10 9"
+                opacity="0.95"
+              />
+            </>
+          ) : (
+            <>
+              {/* Soft warm painted storybook path for Ghibli */}
+              <path
+                d={pathD}
+                fill="none"
+                stroke={currentTheme.islandTerrain.roadBorder}
+                strokeWidth="18"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.72"
+              />
+              <path
+                d={pathD}
+                fill="none"
+                stroke={currentTheme.islandTerrain.roadSurface}
+                strokeWidth="13"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={pathD}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="9 8"
+                opacity="0.88"
+              />
+            </>
+          )}
 
           {/* ========================================================================= */}
-          {/* 5. Animal Friends in Open Central Meadow (Zero Overlap with Stations/Road) */}
+          {/* 5. Animal Friends anchored in each theme's open clearing (Zero Overlap!)  */}
           {/* ========================================================================= */}
 
-          {/* 1. 小恐龍 Rex at Central West (x=270, y=340) */}
+          {/* 1. 小恐龍 Rex */}
           <g
-            transform="translate(270, 340) scale(0.85)"
+            transform={`translate(${currentTheme.animalAnchors.rex.x}, ${currentTheme.animalAnchors.rex.y}) scale(0.68)`}
             className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
             onClick={() => handleAnimalClick('小恐龍 Rex', '每一步都要踩穩音準，手臂要放鬆喔！')}
           >
@@ -299,10 +369,10 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
             </g>
           </g>
 
-          {/* 2. 躍動海豚 Pico at Central Meadow (x=460, y=345) */}
+          {/* 2. 躍動海豚 Pico */}
           <g
-            transform="translate(460, 345) scale(0.85)"
-            className="cursor-pointer transition-transform hover:scale-105 active:scale-95 animate-pulse"
+            transform={`translate(${currentTheme.animalAnchors.pico.x}, ${currentTheme.animalAnchors.pico.y}) scale(0.68)`}
+            className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
             onClick={() => handleAnimalClick('海豚 Pico', '手指像躍起的浪花一樣，跳音要輕盈活潑！')}
           >
             <PicoDolphinSvg size={82} />
@@ -314,9 +384,9 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
             </g>
           </g>
 
-          {/* 3. 暖暖獅子 Eli at Central East (x=650, y=340) */}
+          {/* 3. 暖暖獅子 Eli */}
           <g
-            transform="translate(650, 340) scale(0.85)"
+            transform={`translate(${currentTheme.animalAnchors.eli.x}, ${currentTheme.animalAnchors.eli.y}) scale(0.68)`}
             className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
             onClick={() => handleAnimalClick('暖暖獅子 Eli', '手型要像握住一顆小蘋果，手腕保持柔軟！')}
           >
@@ -329,9 +399,9 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
             </g>
           </g>
 
-          {/* 4. 甲蟲小勇士 Kabuto at East Wayside (x=770, y=260) */}
+          {/* 4. 甲蟲小勇士 Kabuto */}
           <g
-            transform="translate(770, 260) scale(0.85)"
+            transform={`translate(${currentTheme.animalAnchors.kabuto.x}, ${currentTheme.animalAnchors.kabuto.y}) scale(0.68)`}
             className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
             onClick={() => handleAnimalClick('甲蟲 Kabuto', '節奏滴答滴答敲，跟著節拍器準確彈奏！')}
           >
@@ -375,58 +445,113 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
                 className={`${isClickable ? 'cursor-pointer group' : 'cursor-not-allowed opacity-65'}`}
                 onClick={() => handleStationClick(st)}
               >
-                {/* Active Pulsing Ring */}
+                {/* Active Pulsing Halo */}
                 {isActive && (
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="36"
-                    fill="none"
-                    stroke="#F59E0B"
-                    strokeWidth="4"
-                    className="animate-ping opacity-75"
-                  />
+                  isSymphony ? (
+                    <rect
+                      x="-31"
+                      y="-31"
+                      width="62"
+                      height="62"
+                      rx="14"
+                      transform="rotate(45)"
+                      fill="none"
+                      stroke="#FDE047"
+                      strokeWidth="4"
+                      className="animate-ping opacity-75"
+                    />
+                  ) : (
+                    <circle
+                      cx="0"
+                      cy="0"
+                      r="36"
+                      fill="none"
+                      stroke="#FB923C"
+                      strokeWidth="4"
+                      className="animate-ping opacity-75"
+                    />
+                  )
                 )}
 
                 {/* Ground Shadow */}
-                <ellipse cx="0" cy="10" rx="30" ry="16" fill="#0F172A" opacity="0.3" />
+                <ellipse cx="0" cy="12" rx="28" ry="14" fill="#0F172A" opacity="0.28" />
 
-                {/* Main Stepping Stone Circle (r=28, high-visibility disc) */}
-                <circle
-                  cx="0"
-                  cy="0"
-                  r="28"
-                  fill={
-                    st.isCompleted
-                      ? '#10B981'
-                      : isActive
-                      ? '#F59E0B'
-                      : st.isUnlocked
-                      ? '#3B82F6'
-                      : '#64748B'
-                  }
-                  stroke="#FFFFFF"
-                  strokeWidth="3.5"
-                  filter="url(#softShadow)"
-                  className="transition-transform group-hover:scale-115"
-                />
+                {/* Main Stage Node: Diamond Gemstone for Symphony (6-7yo) vs Circular Storybook Medallion for Ghibli (4-5yo) */}
+                {isSymphony ? (
+                  <rect
+                    x="-23"
+                    y="-23"
+                    width="46"
+                    height="46"
+                    rx="10"
+                    transform="rotate(45)"
+                    fill={
+                      st.isCompleted
+                        ? '#10B981'
+                        : isActive
+                        ? 'url(#symphonyCurGrad)'
+                        : st.isUnlocked
+                        ? '#1E1B4B'
+                        : '#1E293B'
+                    }
+                    stroke={
+                      isActive
+                        ? '#FFFFFF'
+                        : st.isCompleted
+                        ? '#A7F3D0'
+                        : st.isUnlocked
+                        ? '#FDE047'
+                        : '#64748B'
+                    }
+                    strokeWidth={isActive ? '3.5' : '2.8'}
+                    filter="url(#softShadow)"
+                    className="transition-transform group-hover:scale-110"
+                  />
+                ) : (
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="27"
+                    fill={
+                      st.isCompleted
+                        ? '#10B981'
+                        : isActive
+                        ? 'url(#ghibliCurGrad)'
+                        : st.isUnlocked
+                        ? '#FFFDF7'
+                        : '#E2E8F0'
+                    }
+                    stroke={
+                      isActive
+                        ? '#FFFFFF'
+                        : st.isCompleted
+                        ? '#ECFDF5'
+                        : st.isUnlocked
+                        ? '#92400E'
+                        : '#94A3B8'
+                    }
+                    strokeWidth={isActive ? '3.5' : '3'}
+                    filter="url(#softShadow)"
+                    className="transition-transform group-hover:scale-110"
+                  />
+                )}
 
-                {/* Enlarged Landmark Icon in upper half of stone */}
-                <text x="0" y="-3" textAnchor="middle" fontSize="22" filter="url(#softShadow)">
+                {/* Enlarged Landmark Icon in upper half */}
+                <text x="0" y="-3" textAnchor="middle" fontSize="20" filter="url(#softShadow)">
                   {st.lesson ? st.lesson.badgeIcon : st.landmark}
                 </text>
 
-                {/* Level Number & Solfege pill embedded inside lower half of node */}
+                {/* Level Number & Solfege pill embedded inside lower half */}
                 <rect
                   x="-20"
-                  y="8"
+                  y="7"
                   width="40"
                   height="15"
                   rx="7.5"
-                  fill="#0F172A"
-                  opacity="0.85"
+                  fill={isSymphony ? '#0E132B' : '#78350F'}
+                  opacity="0.9"
                 />
-                <text x="0" y="19" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#FFFFFF">
+                <text x="0" y="18" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={isSymphony ? '#FDE68A' : '#FFFDF7'}>
                   {st.lessonNumber}·{st.solfege}
                 </text>
 
@@ -442,25 +567,34 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
 
                 {/* Lock badge if locked */}
                 {!st.isUnlocked && (
-                  <circle cx="18" cy="-18" r="10" fill="#334155" stroke="#FFFFFF" strokeWidth="2">
-                    <text x="18" y="-14" textAnchor="middle" fontSize="9">🔒</text>
-                  </circle>
+                  <g transform="translate(18, -18)">
+                    <circle cx="0" cy="0" r="10" fill="#334155" stroke="#FFFFFF" strokeWidth="2" />
+                    <text x="0" y="3.5" textAnchor="middle" fontSize="9">🔒</text>
+                  </g>
                 )}
 
-                {/* Station Name Pill positioned strategically away from the road loop */}
+                {/* Station Name Pill styled per artStyle */}
                 <g transform={nameTransform}>
                   <rect
-                    x="-35"
+                    x="-36"
                     y="-9"
-                    width="70"
+                    width="72"
                     height="18"
                     rx="9"
-                    fill="#FFFFFF"
-                    stroke="#CBD5E1"
+                    fill={isSymphony ? '#0E132B' : '#FFFDF7'}
+                    stroke={isSymphony ? '#E6C27A' : '#92400E'}
                     strokeWidth="1.5"
+                    opacity={isSymphony ? '0.92' : '0.96'}
                     filter="url(#softShadow)"
                   />
-                  <text x="0" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#1E293B">
+                  <text
+                    x="0"
+                    y="3.5"
+                    textAnchor="middle"
+                    fontSize="9.5"
+                    fontWeight="900"
+                    fill={isSymphony ? '#FDE68A' : '#1E293B'}
+                  >
                     {st.name.length > 5 ? st.name.slice(0, 5) : st.name}
                   </text>
                 </g>
@@ -551,7 +685,7 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
           }}
         >
           <div
-            className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-4 border-amber-300 transform transition-transform animate-scale-up"
+            className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-4 border-[#e6c27a] transform transition-transform animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">

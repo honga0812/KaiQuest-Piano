@@ -31,7 +31,7 @@ export const FoxPracticeCorner: React.FC<FoxPracticeCornerProps> = ({
 }) => {
   const [pose, setPose] = useState<PracticePose>('listening');
   const [bubbleText, setBubbleText] = useState('探險家 Kai 正在拿著放大鏡仔細聽你彈琴喔！');
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
   const [activeFriend, setActiveFriend] = useState<CharacterFriend>('eli_lion');
 
   // Completion calculation
@@ -105,27 +105,27 @@ export const FoxPracticeCorner: React.FC<FoxPracticeCornerProps> = ({
     return (
       <button
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-4 right-4 z-40 bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-black p-3 rounded-2xl shadow-xl border-2 border-white flex items-center gap-2 transition hover:scale-105 active:scale-95 text-xs animate-bounce"
+        className="fixed bottom-[122px] right-2.5 md:bottom-16 md:right-3 z-40 bg-[#0e132b]/95 text-[#e6c27a] font-black px-2.5 py-2 rounded-full shadow-xl border border-[#e6c27a]/60 flex items-center gap-1.5 transition hover:scale-105 active:scale-95 text-xs"
         title="展開 Kai 探險家加油角"
       >
         <span className="text-xl">🧭</span>
-        <span>展開 Kai 加油小島</span>
+        <span className="hidden xl:inline">Kai 加油</span>
       </button>
     );
   }
 
   return (
     <aside
-      aria-label="探險家 Kai 與動物夥伴加油角"
-      className={`fixed bottom-4 right-4 z-40 flex flex-col items-end select-none pointer-events-auto ${className}`}
+      aria-label="Kai 指揮家與動物夥伴加油角"
+      className={`fixed bottom-24 right-4 z-40 flex flex-col items-end select-none pointer-events-auto ${className}`}
     >
-      <div className="relative bg-white/95 backdrop-blur-md border-3 border-amber-400 rounded-3xl p-4 shadow-2xl flex flex-col gap-3 max-w-xs md:max-w-sm text-left">
+      <div className="ivory-card relative rounded-3xl p-4 flex flex-col gap-3 max-w-xs md:max-w-sm text-left">
         {/* Top Header with Minimize & Companion Switcher */}
         <div className="flex items-center justify-between border-b border-amber-200 pb-2">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-black text-amber-950">
-              探險隊加油站 · 進度 {completionPercent}%
+              Kai 加油站 · 進度 {completionPercent}%
             </span>
           </div>
 

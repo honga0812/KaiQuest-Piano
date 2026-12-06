@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Lesson, UserProgress, AgeBand } from '../../types/piano';
 import { LESSONS_DATABASE, DIFFICULTY_LEVEL_INFO } from '../../data/lessons';
 import { AGE_STAGES_INFO } from '../../data/curriculumStages';
@@ -16,6 +16,7 @@ interface CourseMapViewProps {
   onOpenGym?: () => void;
   onOpenConcert?: () => void;
   onOpenRhythm?: () => void;
+  onOpenShooter?: () => void;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
   onOpenGym,
   onOpenConcert,
   onOpenRhythm,
+  onOpenShooter,
   className = '',
 }) => {
   const currentAge = progress.userAge;
@@ -38,6 +40,26 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
 
   // Sub-view toggle in lessons tab: Cartoon Map (default!) or Card Grid
   const [lessonDisplayMode, setLessonDisplayMode] = useState<'map' | 'grid'>('map');
+
+  // Option B Dropdowns for Age Selector & Secondary Views Drawer
+  const [showAgeMenu, setShowAgeMenu] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const ageMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      const t = e.target as Node;
+      if (ageMenuRef.current && !ageMenuRef.current.contains(t)) setShowAgeMenu(false);
+      if (moreMenuRef.current && !moreMenuRef.current.contains(t)) setShowMoreMenu(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, []);
 
   // Filters within the lessons tab
   const [quarterFilter, setQuarterFilter] = useState<0 | 1 | 2 | 3 | 4>(0);
@@ -87,202 +109,260 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
     onSelectLesson(lesson);
   };
 
+  const isViewingMainMap = activeTab === 'lessons' && lessonDisplayMode === 'map';
+
   return (
-    <div className={`flex flex-col gap-3 w-full max-w-7xl mx-auto p-2.5 md:p-4 select-none ${className}`}>
+    <div className={`w-full flex flex-col ${isViewingMainMap ? 'pb-20 md:pb-2 md:h-full' : 'pb-24 md:pb-8'} select-none ${className}`}>
       {/* ========================================================================= */}
-      {/* 1. Tablet Command Strip (平板緊湊頂部即時狀態列) - 免長滑動即知進度與快速開始 */}
+      {/* Option B: Single Sleek 48px Royal Theatre Header Bar (No Stacked Ribbons!) */}
       {/* ========================================================================= */}
-      <div className="bg-white border-2 border-amber-300 rounded-3xl p-3 md:p-3.5 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-3 text-left">
-        {/* Left: Island Stage + Rapid Age Switcher */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 flex items-center justify-center text-xl shadow-xs text-slate-950 shrink-0">
-              {currentAge === 4 ? '🌱' : currentAge === 5 ? '🖐️' : currentAge === 6 ? '🚀' : '👑'}
-            </span>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-base md:text-lg font-black text-slate-950">
-                  {currentStageInfo.islandName}
-                </span>
-                <span className="text-xs bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full font-mono">
-                  {currentAge} 歲階段
-                </span>
-              </div>
-              <span className="text-xs text-slate-500 font-bold block truncate max-w-xs md:max-w-sm">
-                {currentStageInfo.stageTitle} · {currentStageInfo.tempoRange}
-              </span>
-            </div>
+      <div className="sticky top-0 z-30 bg-[#0e132b]/95 backdrop-blur-xl border-b border-[#e6c27a]/40 px-3 md:px-4 py-2 flex items-center justify-between gap-2 shrink-0">
+        {/* Left: Island Title + Age Dropdown + Compact Stars */}
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-8 h-8 rounded-xl bg-[#171e42] border border-[#e6c27a]/45 flex items-center justify-center text-lg shrink-0">
+            {currentAge === 4 ? '🏖️' : currentAge === 5 ? '🌲' : currentAge === 6 ? '🌊' : '⚡'}
+          </span>
+
+          <div className="min-w-0 hidden sm:block">
+            <h1 className="font-display text-sm md:text-base font-extrabold text-[#e6c27a] leading-tight truncate">
+              {currentStageInfo.islandName}
+            </h1>
           </div>
 
-          {/* Rapid Age Switcher Pills (專為平板拇指點擊設計) */}
+          {/* Age Selector Dropdown (4歲 / 5歲 / 6歲 / 7歲) */}
           {onSelectAge && (
-            <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 gap-1 ml-auto sm:ml-2">
-              {([4, 5, 6, 7] as AgeBand[]).map((age) => (
-                <button
-                  key={age}
-                  onClick={() => {
-                    onSelectAge(age);
-                    setQuarterFilter(0);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs md:text-sm font-black transition active:scale-95 flex items-center gap-1 ${
-                    currentAge === age
-                      ? 'bg-amber-400 text-slate-950 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                  title={`切換至 ${age} 歲課程地圖`}
-                >
-                  <span>{age === 4 ? '🌱' : age === 5 ? '🖐️' : age === 6 ? '🚀' : '👑'}</span>
-                  <span>{age}歲</span>
-                </button>
-              ))}
+            <div className="relative" ref={ageMenuRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAgeMenu((p) => !p);
+                  setShowMoreMenu(false);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#171e42] hover:bg-[#1d2452] border border-[#e6c27a]/55 text-[#fde68a] text-xs font-black transition active:scale-95 whitespace-nowrap"
+                title="切換分齡冒險島"
+              >
+                <span>{currentAge === 4 ? '🌱' : currentAge === 5 ? '🖐️' : currentAge === 6 ? '🚀' : '👑'}</span>
+                <span>{currentAge}歲</span>
+                <span className="text-[10px] opacity-80">▾</span>
+              </button>
+
+              {showAgeMenu && (
+                <div className="absolute left-0 top-full mt-2 w-60 bg-[#0e132b] border-2 border-[#e6c27a] rounded-2xl p-2 shadow-2xl z-50 text-left animate-fade-in">
+                  <div className="px-2.5 py-1 text-[10px] font-black tracking-wider text-[#e6c27a]/80 uppercase border-b border-[#e6c27a]/20 mb-1.5">
+                    選擇分齡冒險島嶼
+                  </div>
+                  {([4, 5, 6, 7] as AgeBand[]).map((age) => {
+                    const info = AGE_STAGES_INFO[age];
+                    const isSelected = currentAge === age;
+                    return (
+                      <button
+                        key={age}
+                        type="button"
+                        onClick={() => {
+                          onSelectAge(age);
+                          setQuarterFilter(0);
+                          setShowAgeMenu(false);
+                        }}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-[#fcd34d] to-[#d97706] text-[#0e132b] font-black'
+                            : 'text-[#fffbf2]/90 hover:bg-white/10 font-bold'
+                        }`}
+                      >
+                        <span className="text-lg">{age === 4 ? '🌱' : age === 5 ? '🖐️' : age === 6 ? '🚀' : '👑'}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-black leading-tight">{age}歲 · {info.islandName}</div>
+                          <div className={`text-[10px] truncate ${isSelected ? 'text-[#0e132b]/80' : 'text-[#fffbf2]/60'}`}>
+                            {info.tempoRange}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
+
+          {/* Compact Stars & Badges Pill */}
+          <div className="hidden lg:flex items-center gap-1.5 text-xs font-mono font-black text-[#fffbf2]/90 bg-[#171e42]/80 border border-[#e6c27a]/30 rounded-xl px-2.5 py-1">
+            <span className="text-[#fde68a]">⭐ {currentAgeCompletedCount * 3}/36</span>
+            <span className="opacity-35">|</span>
+            <span>🏅 {progress.unlockedBadges.length}</span>
+            <span className="opacity-35">|</span>
+            <span>🔥 {progress.longestStreak}</span>
+          </div>
         </div>
 
-        {/* Center/Right: Quick Metrics & One-Tap Direct Practice Button */}
-        <div className="flex items-center gap-2.5 flex-wrap w-full lg:w-auto justify-between lg:justify-end">
-          {/* Metrics */}
-          <div className="flex items-center gap-2 text-xs md:text-sm font-black text-slate-700 bg-amber-50/80 px-3 py-1.5 rounded-2xl border border-amber-200">
-            <span className="text-amber-600 font-mono">
-              ⭐ {currentAgeCompletedCount * 3}/36 星
-            </span>
-            <span className="text-slate-300">·</span>
-            <span className="text-blue-700 font-mono">
-              🏅 {progress.unlockedBadges.length} 徽章
-            </span>
-            <span className="text-slate-300">·</span>
-            <span className="text-orange-600 font-mono">
-              🔥 {progress.longestStreak} 連勝
-            </span>
+        {/* Right: Secondary Views Dropdown + Quick Resume Lesson CTA */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {!isViewingMainMap && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('lessons');
+                setLessonDisplayMode('map');
+              }}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#171e42] hover:bg-[#1d2452] border border-[#e6c27a]/55 text-[#fde68a] text-xs font-black transition active:scale-95 whitespace-nowrap"
+            >
+              <span>←</span>
+              <span>回冒險島</span>
+            </button>
+          )}
+
+          {/* Secondary Views Dropdown: Plan / Mentors / Grid / Concert */}
+          <div className="relative" ref={moreMenuRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setShowMoreMenu((p) => !p);
+                setShowAgeMenu(false);
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#171e42] hover:bg-[#1d2452] border border-[#e6c27a]/45 text-[#fffbf2] text-xs font-black transition active:scale-95 whitespace-nowrap"
+              title="切換檢視、本週學習計畫與動物導師團"
+            >
+              <span>☰</span>
+              <span className="hidden sm:inline">計畫 / 清單 / 導師</span>
+              <span className="sm:hidden">檢視</span>
+              <span className="text-[10px] text-[#e6c27a]">▾</span>
+            </button>
+
+            {showMoreMenu && (
+              <div className="absolute right-0 top-full mt-2 w-60 bg-[#0e132b] border-2 border-[#e6c27a] rounded-2xl p-2 shadow-2xl z-50 text-left animate-fade-in space-y-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('lessons');
+                    setLessonDisplayMode('map');
+                    setShowMoreMenu(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-black transition ${
+                    activeTab === 'lessons' && lessonDisplayMode === 'map'
+                      ? 'bg-gradient-to-r from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                      : 'text-[#fffbf2] hover:bg-white/10'
+                  }`}
+                >
+                  <span>🗺️</span>
+                  <span>奇幻冒險島地圖</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('lessons');
+                    setLessonDisplayMode('grid');
+                    setShowMoreMenu(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-black transition ${
+                    activeTab === 'lessons' && lessonDisplayMode === 'grid'
+                      ? 'bg-gradient-to-r from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                      : 'text-[#fffbf2] hover:bg-white/10'
+                  }`}
+                >
+                  <span>📜</span>
+                  <span>關卡卡片清單 ({ageLessons.length}堂)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('plan');
+                    setShowMoreMenu(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-black transition ${
+                    activeTab === 'plan'
+                      ? 'bg-gradient-to-r from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                      : 'text-[#fffbf2] hover:bg-white/10'
+                  }`}
+                >
+                  <span>📅</span>
+                  <span>本週學習計畫</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('concert');
+                    setShowMoreMenu(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-black transition ${
+                    activeTab === 'concert'
+                      ? 'bg-gradient-to-r from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                      : 'text-[#fffbf2] hover:bg-white/10'
+                  }`}
+                >
+                  <span>🎹</span>
+                  <span>全曲與哈農 (28金曲)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('mentors');
+                    setShowMoreMenu(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-black transition ${
+                    activeTab === 'mentors'
+                      ? 'bg-gradient-to-r from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                      : 'text-[#fffbf2] hover:bg-white/10'
+                  }`}
+                >
+                  <span>🐾</span>
+                  <span>導師團與教學指引</span>
+                </button>
+                {onOpenRhythm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      onOpenRhythm();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-black text-[#fde68a] hover:bg-white/10 border-t border-[#e6c27a]/20 mt-1 pt-2 transition"
+                  >
+                    <span>⚡</span>
+                    <span>節奏音符捕捉遊戲 ➔</span>
+                  </button>
+                )}
+                {onOpenShooter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      onOpenShooter();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-black text-[#fde68a] hover:bg-white/10 transition"
+                  >
+                    <span>🎯</span>
+                    <span>五線譜音符射擊 ➔</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Quick Launch CTA (一鍵直達今日進度) */}
+          {/* Primary Gold CTA: Continue Recommended Lesson */}
           <button
+            type="button"
             onClick={() => handleLessonCardClick(nextRecommendedLesson, true)}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs md:text-sm rounded-2xl shadow-md transition active:scale-95"
+            className="flex items-center gap-1.5 rounded-xl border border-[#fde68a] bg-gradient-to-b from-[#fcd34d] to-[#d97706] px-3 py-1.5 text-xs font-black text-[#0e132b] shadow-md transition hover:brightness-105 active:scale-95 whitespace-nowrap"
             title={`立即開始第 ${nextRecommendedLesson.lessonNumber} 課「${nextRecommendedLesson.title}」`}
           >
-            <span>🚀 推薦進度：</span>
-            <span className="truncate max-w-[140px] md:max-w-[180px]">
+            <span>🚀</span>
+            <span className="max-w-[110px] sm:max-w-[170px] truncate">
               第 {nextRecommendedLesson.lessonNumber} 課《{nextRecommendedLesson.songName}》
             </span>
             <span>➔</span>
           </button>
-
-          {/* Quick Rhythm Catch Mini-Game Launch */}
-          {onOpenRhythm && (
-            <button
-              onClick={onOpenRhythm}
-              className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white font-black text-xs md:text-sm rounded-2xl shadow-md transition active:scale-95"
-              title="挑戰全新「節奏音符捕捉」小遊戲"
-            >
-              <span>⚡</span>
-              <span>節奏捕捉</span>
-            </button>
-          )}
         </div>
       </div>
 
+      {/* Main Content Container */}
+      <div className={`mx-auto flex w-full flex-col ${isViewingMainMap ? 'flex-1 px-2.5 pt-2 md:px-3 md:pt-2.5 max-w-[1440px]' : 'max-w-7xl gap-3 px-3 pt-3 md:px-5'}`}>
       {/* ========================================================================= */}
-      {/* 2. Tablet Native Segmented Nav Bar (大按鈕分頁切換列) - 避免垂直無限堆疊   */}
-      {/* ========================================================================= */}
-      <nav
-        className="flex items-center bg-white p-1.5 rounded-2xl border-2 border-amber-300 shadow-xs text-sm font-black gap-1.5 overflow-x-auto scrollbar-none"
-        aria-label="課程地圖分區切換"
-      >
-        <button
-          onClick={() => setActiveTab('lessons')}
-          className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 active:scale-95 ${
-            activeTab === 'lessons'
-              ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-slate-950 shadow-md font-black'
-              : 'text-slate-700 hover:text-slate-950 hover:bg-amber-50'
-          }`}
-        >
-          <span className="text-base">🗺️</span>
-          <span>冒險關卡</span>
-          <span className="text-xs bg-white/80 text-amber-950 px-2 py-0.2 rounded-full font-mono font-black">
-            {ageLessons.length}堂
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('plan')}
-          className={`flex-1 min-w-[150px] py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 active:scale-95 relative ${
-            activeTab === 'plan'
-              ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-slate-950 shadow-md font-black'
-              : 'text-slate-700 hover:text-slate-950 hover:bg-amber-50'
-          }`}
-        >
-          <span className="text-base">📅</span>
-          <span>本週學習計畫</span>
-          <span className="w-2.5 h-2.5 rounded-full bg-orange-600 animate-pulse" />
-        </button>
-
-        <button
-          onClick={() => setActiveTab('concert')}
-          className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 active:scale-95 ${
-            activeTab === 'concert'
-              ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-slate-950 shadow-md font-black'
-              : 'text-slate-700 hover:text-slate-950 hover:bg-amber-50'
-          }`}
-        >
-          <span className="text-base">🎹</span>
-          <span>全曲與哈農</span>
-          <span className="text-xs opacity-80 font-normal">28金曲</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('mentors')}
-          className={`flex-1 min-w-[150px] py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2 active:scale-95 ${
-            activeTab === 'mentors'
-              ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 text-slate-950 shadow-md font-black'
-              : 'text-slate-700 hover:text-slate-950 hover:bg-amber-50'
-          }`}
-        >
-          <span className="text-base">🐾</span>
-          <span>導師團與教學指引</span>
-        </button>
-      </nav>
-
-      {/* ========================================================================= */}
-      {/* Tab 1: 冒險關卡地圖 (Adventure Lessons) - 預設顯示生動卡通島地圖！          */}
+      {/* Tab 1: 冒險關卡地圖 (Adventure Lessons) - 預設全幅顯示生動卡通島地圖！      */}
       {/* ========================================================================= */}
       {activeTab === 'lessons' && (
-        <div className="flex flex-col gap-3 animate-fade-in text-left">
-          {/* Sub-bar: Map / Grid Switcher + Filter Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-amber-200 rounded-2xl p-2 md:p-2.5 text-xs md:text-sm shadow-xs">
-            {/* View Mode Toggle (Map vs Grid) */}
-            <div className="flex items-center gap-1.5">
-              <span className="font-black text-slate-700 mr-1">檢視方式：</span>
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl">
-                <button
-                  onClick={() => setLessonDisplayMode('map')}
-                  className={`px-3 py-1.5 rounded-lg font-black transition flex items-center gap-1.5 ${
-                    lessonDisplayMode === 'map'
-                      ? 'bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span>🗺️</span>
-                  <span>奇幻冒險島地圖 (小朋友最愛)</span>
-                </button>
-                <button
-                  onClick={() => setLessonDisplayMode('grid')}
-                  className={`px-3 py-1.5 rounded-lg font-black transition flex items-center gap-1.5 ${
-                    lessonDisplayMode === 'grid'
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span>📜</span>
-                  <span>關卡卡片清單</span>
-                </button>
-              </div>
-            </div>
-
-            {/* If in Grid mode, show quarter filters */}
-            {lessonDisplayMode === 'grid' && (
-              <div className="flex items-center gap-1 bg-amber-50 p-1 rounded-xl border border-amber-200 overflow-x-auto">
+        <div className={`flex flex-col ${isViewingMainMap ? 'flex-1' : 'gap-3'} animate-fade-in text-left`}>
+          {/* Quarter Filters only when in Card Grid mode */}
+          {lessonDisplayMode === 'grid' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 concert-ribbon rounded-2xl p-2 text-xs md:text-sm">
+              <div className="flex items-center gap-1 bg-[#0e132b]/60 p-1 rounded-xl border border-[#e6c27a]/25 overflow-x-auto">
                 {[
                   { q: 0, label: '🌈 全部' },
                   { q: 1, label: '🌸 Q1 萌芽' },
@@ -295,30 +375,29 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
                     onClick={() => setQuarterFilter(tab.q as 0 | 1 | 2 | 3 | 4)}
                     className={`px-2.5 py-1 rounded-lg font-black whitespace-nowrap transition ${
                       quarterFilter === tab.q
-                        ? 'bg-amber-400 text-slate-950 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] shadow-xs'
+                        : 'text-[#fffbf2]/80 hover:text-white'
                     }`}
                   >
                     {tab.label}
                   </button>
                 ))}
               </div>
-            )}
-
-            {/* Quick Helper indicator */}
-            <div className="text-xs text-slate-500 font-bold ml-auto hidden sm:block">
-              {lessonDisplayMode === 'map' ? '🌟 點擊地圖上的站點或動物夥伴即可互動' : `共 ${displayedLessons.length} 堂課程`}
+              <div className="text-xs text-[#fffbf2]/75 font-bold ml-auto">
+                共 {displayedLessons.length} 堂課程
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* 1. Primary View: Cartoon Adventure Island Map (平板一屏盡收眼底，免往下拉) */}
+          {/* 1. Primary View: Full-Viewport Cartoon Adventure Island Map (85%+ viewport!) */}
           {lessonDisplayMode === 'map' && (
-            <div className="animate-fade-in">
+            <div className="flex-1 flex flex-col animate-fade-in">
               <CartoonIslandMap
                 lessons={ageLessons}
                 currentAge={currentAge}
                 progress={progress}
                 onSelectLesson={onSelectLesson}
+                className="flex-1"
               />
             </div>
           )}
@@ -572,7 +651,7 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
       {/* Tab 3: 全曲名曲與哈農演奏殿堂 (Concert & Hanon Repertoire)                  */}
       {/* ========================================================================= */}
       {activeTab === 'concert' && (
-        <div className="bg-gradient-to-br from-amber-50 via-white to-sky-50 border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col md:flex-row items-center justify-between gap-6 text-left animate-fade-in">
+        <div className="bg-gradient-to-br from-amber-50 via-white to-sky-50 border-3 border-[#e6c27a] rounded-3xl p-6 md:p-8 shadow-md flex flex-col md:flex-row items-center justify-between gap-6 text-left animate-fade-in">
           <div className="flex items-center gap-4">
             <span className="w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-400 flex items-center justify-center text-4xl shadow-md text-slate-950 shrink-0">
               🎹
@@ -617,7 +696,7 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
       {activeTab === 'mentors' && (
         <div className="flex flex-col gap-4 animate-fade-in text-left">
           {/* Stage Pedagogy Card */}
-          <div className="bg-white border-2 border-amber-300 rounded-3xl p-5 md:p-6 shadow-sm flex flex-col gap-3">
+          <div className="bg-white border-2 border-[#e6c27a] rounded-3xl p-5 md:p-6 shadow-sm flex flex-col gap-3">
             <div className="flex items-center gap-3">
               <span className="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl shadow-xs">
                 {currentAge === 4 ? '🌱' : currentAge === 5 ? '🖐️' : currentAge === 6 ? '🚀' : '👑'}
@@ -647,7 +726,7 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
           </div>
 
           {/* Storyboard Animal Friends Ensemble Showcase */}
-          <div className="bg-gradient-to-r from-amber-50 via-white to-sky-50 border-2 border-amber-300 rounded-3xl p-5 md:p-6 shadow-sm flex flex-col gap-4 text-center">
+          <div className="bg-gradient-to-r from-amber-50 via-white to-sky-50 border-2 border-[#e6c27a] rounded-3xl p-5 md:p-6 shadow-sm flex flex-col gap-4 text-center">
             <div className="flex items-center justify-between px-2 flex-wrap gap-2 text-left">
               <div className="flex items-center gap-2.5">
                 <span className="text-3xl">🐾</span>
@@ -660,7 +739,7 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
                   </span>
                 </div>
               </div>
-              <span className="text-xs md:text-sm font-black text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-300 shadow-2xs">
+              <span className="text-xs md:text-sm font-black text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-[#e6c27a] shadow-2xs">
                 🌟 故事板原創角色陣容
               </span>
             </div>
@@ -700,6 +779,7 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

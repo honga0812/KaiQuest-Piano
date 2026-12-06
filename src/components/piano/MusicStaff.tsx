@@ -279,7 +279,7 @@ export const MusicStaff: React.FC<MusicStaffProps> = ({
       <div className="relative w-full bg-gradient-to-b from-amber-50/90 via-white to-amber-50/90 rounded-3xl shadow-sm border-2 border-amber-300 flex items-center justify-center p-1 sm:p-2 overflow-hidden">
         <svg
           viewBox={`0 0 ${svgWidth} ${canvasHeight}`}
-          className="w-full h-auto max-h-[220px] sm:max-h-[240px] md:max-h-[270px]"
+          className="w-full h-auto max-h-[220px] sm:max-h-[240px] md:max-h-[205px] xl:max-h-[270px]"
           preserveAspectRatio="xMidYMid meet"
           shapeRendering="geometricPrecision"
         >
@@ -360,7 +360,7 @@ export const MusicStaff: React.FC<MusicStaffProps> = ({
               })}
 
               {/* Treble Clef Glyph at Upper Staff */}
-              <TrebleClefGlyph x={34} y={trebleTopY - 4} lineSpacing={grandLineSpacing} color="#0F172A" />
+              <TrebleClefGlyph x={34} y={trebleTopY} lineSpacing={grandLineSpacing} color="#0F172A" />
 
               {/* Bass Clef Glyph at Lower Staff */}
               <BassClefGlyph x={34} y={bassTopY} lineSpacing={grandLineSpacing} color="#0F172A" />

@@ -103,7 +103,7 @@ export const FirstTimeFlowModal: React.FC<FirstTimeFlowModalProps> = ({
               1
             </span>
             <span className="font-bold text-sm tracking-tight text-white">
-              歡迎來到 KaiQuest Piano Adventure
+              歡迎來到 Kai Piano 鋼琴大冒險
             </span>
           </div>
           <span className="text-xs text-slate-400 font-mono">

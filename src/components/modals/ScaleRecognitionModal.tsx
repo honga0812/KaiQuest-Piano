@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { micAdapter } from '../../audio/microphoneAdapter';
+import { midiAdapter } from '../../audio/midiAdapter';
 import { pianoSynth } from '../../audio/pianoSynthesizer';
 import { PianoNoteEvent } from '../../types/piano';
 import { KaiCharacter } from '../mascot/KaiCharacter';
@@ -80,11 +81,11 @@ export const ScaleRecognitionModal: React.FC<ScaleRecognitionModalProps> = ({
       }
     });
 
-    // Subscribe to discrete note triggers
-    const unsubNote = micAdapter.subscribe((ev: PianoNoteEvent) => {
+    // Subscribe to discrete note triggers (both Microphone and MIDI)
+    const handleNoteEvent = (ev: PianoNoteEvent) => {
       setActiveMidi(ev.midiNote);
       setDetectedNote(ev.noteName);
-      setDetectedFreq(ev.frequencyHz || 0);
+      setDetectedFreq(ev.frequencyHz ? Math.round(ev.frequencyHz * 10) / 10 : 0);
       setDetectedCents(ev.centsOff || 0);
 
       const timeStr = new Date().toLocaleTimeString('zh-TW', { hour12: false, minute: '2-digit', second: '2-digit' });
@@ -109,12 +110,19 @@ export const ScaleRecognitionModal: React.FC<ScaleRecognitionModalProps> = ({
       setTimeout(() => {
         setActiveMidi(null);
       }, 350);
-    });
+    };
+
+    const unsubNote = micAdapter.subscribe(handleNoteEvent);
+    const unsubMidiNote = midiAdapter.subscribe(handleNoteEvent);
+    if (midiAdapter.isSupported()) {
+      midiAdapter.ensureStarted().catch(() => {});
+    }
 
     return () => {
       unsubStatus();
       unsubPitch();
       unsubNote();
+      unsubMidiNote();
     };
   }, [isOpen, isQuestMode, questStepIndex, questCompleted]);
 

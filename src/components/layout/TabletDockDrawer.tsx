@@ -200,47 +200,32 @@ export const TabletDockDrawer: React.FC<TabletDockDrawerProps> = ({
             ? { left: `${dragPos.x}px`, top: `${dragPos.y}px`, right: 'auto', bottom: 'auto' }
             : undefined
         }
-        className={`fixed ${dragPos ? '' : 'bottom-6 right-5 sm:right-7'} z-[90] select-none pointer-events-auto touch-none cursor-grab active:cursor-grabbing shadow-2xl flex items-center gap-1.5 group`}
+        className={`fixed ${dragPos ? '' : 'bottom-[72px] right-2.5 md:bottom-3 md:right-3'} z-[60] select-none pointer-events-auto touch-none cursor-grab active:cursor-grabbing flex items-center gap-1 group`}
       >
         <button
           type="button"
-          className={`flex items-center gap-2.5 sm:gap-3.5 px-4 py-3 sm:px-5 sm:py-3.5 rounded-full border-3 transition-transform duration-200 active:scale-95 shadow-xl ${
+          className={`flex items-center gap-1.5 px-2.5 py-2 rounded-full border-2 transition-transform duration-200 active:scale-95 shadow-xl ${
             isOpen
-              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border-white text-white scale-105 shadow-blue-500/50'
-              : 'bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 border-white text-slate-950 shadow-amber-400/60'
+              ? 'bg-[#0e132b] border-[#e6c27a] text-[#e6c27a] scale-105'
+              : 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] hover:brightness-105 border-[#fde68a] text-[#0e132b]'
           }`}
           title="點擊展開輔助控制島 · 長按或拖曳可任意移動位置"
           aria-expanded={isOpen}
         >
-          {/* Drag Grip Handle */}
-          <span className="text-slate-800/60 group-hover:text-slate-950 text-base font-black px-0.5 tracking-tighter" title="拖移移動位置">
-            ⠿
-          </span>
-
-          {/* Age capsule */}
-          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-amber-900 font-black text-sm sm:text-base flex items-center justify-center shadow-md shrink-0">
+          <span className="w-6 h-6 rounded-full bg-[#0e132b] text-[#e6c27a] font-black text-[11px] flex items-center justify-center shrink-0">
             {userAge}歲
           </span>
-
-          {/* Mode & Live status */}
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full ${
-                inputMode === 'microphone'
-                  ? isMicListening
-                    ? 'bg-emerald-400 shadow-[0_0_12px_#34D399] animate-pulse'
-                    : 'bg-amber-700'
-                  : 'bg-blue-600'
-              }`}
-            />
-            <span className="text-sm sm:text-base font-black tracking-tight whitespace-nowrap">
-              {isOpen ? '收起控制島' : '🎈 輔助工具'}
-            </span>
-          </div>
-
-          <span className="text-lg sm:text-xl group-hover:rotate-45 transition-transform duration-300">
-            ⚙️
-          </span>
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 ${
+              inputMode === 'microphone'
+                ? isMicListening
+                  ? 'bg-emerald-600 animate-pulse'
+                  : 'bg-rose-600'
+                : 'bg-blue-700'
+            }`}
+          />
+          <span className="text-xs font-black hidden sm:inline">工具</span>
+          <span className="text-xs">{isOpen ? '✕' : '⚙️'}</span>
         </button>
 
         {/* Reset Position Button if dragged away */}
@@ -556,7 +541,7 @@ export const TabletDockDrawer: React.FC<TabletDockDrawerProps> = ({
         {/* Drawer Footer */}
         <div className="pt-4 border-t-2 border-amber-200 flex items-center justify-between">
           <span className="text-sm text-slate-600 font-bold">
-            KaiQuest 鋼琴大冒險 · 隨屏浮動模式
+            Kai Piano 鋼琴大冒險 · 隨屏浮動模式
           </span>
           <button
             onClick={onToggle}

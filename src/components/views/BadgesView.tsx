@@ -138,7 +138,65 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
   };
 
   return (
-    <div className={`w-full max-w-6xl mx-auto p-4 md:p-6 select-none flex flex-col gap-6 ${className}`}>
+    <div className={`w-full pb-20 md:pb-10 select-none ${className}`}>
+      {/* Option B: Sleek Compact Royal Theatre Header Bar */}
+      <header className="sticky top-0 z-20 min-h-[48px] px-3 md:px-5 py-1.5 bg-[#0e132b]/95 border-b border-[#e6c27a]/35 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
+        {/* Left: Title + Compact Stats Pills */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-display text-sm sm:text-base font-black text-[#fcd34d] flex items-center gap-1.5 whitespace-nowrap">
+            <span>🏆</span>
+            <span>榮譽徽章殿堂</span>
+          </span>
+          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-black">
+            <span className="px-2 py-0.5 rounded-lg bg-[#171e42] border border-[#e6c27a]/35 text-[#fcd34d]">
+              ⭐ {totalStars}
+            </span>
+            <span className="px-2 py-0.5 rounded-lg bg-[#171e42] border border-[#e6c27a]/30 text-[#fffbf2]">
+              🏅 {progress.unlockedBadges.length}/{LESSONS_DATABASE.length + 1}
+            </span>
+            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-lg bg-[#171e42] border border-[#e6c27a]/30 text-orange-300">
+              🔥 {currentStreak}天
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Action Pills */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {onOpenCheckInModal && (
+            <button
+              type="button"
+              onClick={onOpenCheckInModal}
+              className="rounded-xl border border-[#fde68a]/80 bg-gradient-to-b from-[#fcd34d] to-[#d97706] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-black text-[#0e132b] shadow-sm hover:brightness-105 transition active:scale-95"
+            >
+              📅 簽到
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => triggerFireworks(true)}
+            className="rounded-xl border border-[#e6c27a]/40 bg-[#171e42] px-2.5 py-1 text-[11px] sm:text-xs font-black text-[#e6c27a] hover:bg-[#1f2854] transition active:scale-95"
+          >
+            🎆 放煙火
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowCertificate(true)}
+            className="rounded-xl border border-[#e6c27a]/40 bg-[#171e42] px-2.5 py-1 text-[11px] sm:text-xs font-black text-[#fffbf2] hover:bg-[#1f2854] transition active:scale-95"
+          >
+            🎓 結業證書
+          </button>
+          <button
+            type="button"
+            onClick={exportProgressToJson}
+            className="rounded-xl border border-[#e6c27a]/30 bg-[#171e42]/80 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-[#fffbf2]/85 hover:bg-[#1f2854] transition active:scale-95"
+            title="匯出進度備份"
+          >
+            💾 匯出
+          </button>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 pt-3 md:px-5 md:pt-4">
       {/* Newly Unlocked Badge Celebratory Announcement Banner */}
       {hasNewBadgeAlert && (
         <div className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 border-3 border-white rounded-3xl p-4 md:p-5 shadow-xl text-slate-950 flex flex-wrap items-center justify-between gap-4 animate-bounce">
@@ -173,67 +231,10 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
         </div>
       )}
 
-      {/* Header Deck - Bright & Cheerful */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-5 bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-sm text-left">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-black uppercase tracking-wider text-amber-600 font-mono">
-              Achievements & Honors
-            </span>
-            <span className="text-slate-400">·</span>
-            <span className="text-sm font-black text-amber-800">
-              成就榮譽殿堂
-            </span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-black text-amber-950 mt-1">
-            探險家成就徽章與結業證書
-          </h1>
-          <p className="text-base text-slate-700 mt-1 max-w-xl font-bold">
-            包含<strong>每日簽到紀念勳章</strong>與<strong>課程挑戰成就徽章</strong>！持之以恆練琴，點亮整座音樂榮譽星空！
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          {onOpenCheckInModal && (
-            <button
-              onClick={onOpenCheckInModal}
-              className="flex items-center gap-2 px-4 py-3.5 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black text-sm md:text-base rounded-2xl shadow-md transition active:scale-95 border-2 border-white"
-              title="查看每日簽到與打卡進度"
-            >
-              <span>📅</span>
-              <span>每日簽到打卡</span>
-            </button>
-          )}
-
-          <button
-            onClick={() => triggerFireworks(true)}
-            className="flex items-center gap-2 px-4 py-3.5 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black text-sm md:text-base rounded-2xl shadow-md transition active:scale-95 border-2 border-white"
-            title="放煙火粒子慶祝"
-          >
-            <span>🎆</span>
-            <span>放煙火慶祝</span>
-          </button>
-
-          <button
-            onClick={() => setShowCertificate(true)}
-            className="px-5 py-3.5 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black text-sm md:text-base rounded-2xl shadow-md transition active:scale-95 border-2 border-white"
-          >
-            🎓 查看探險家結業證書
-          </button>
-          <button
-            onClick={exportProgressToJson}
-            className="px-4 py-3.5 bg-amber-100 hover:bg-amber-200 text-amber-950 font-black text-sm md:text-base rounded-2xl border-2 border-amber-300 transition active:scale-95 shadow-sm"
-            title="下載學習成果 JSON"
-          >
-            📥 匯出進度
-          </button>
-        </div>
-      </div>
-
       {/* ========================================================================= */}
       {/* Featured Special Commemorative Badge Showcase: 「音樂探索家」紀念勳章      */}
       {/* ========================================================================= */}
-      <section className="bg-gradient-to-br from-amber-50 via-white to-orange-50 border-3 border-amber-400 rounded-3xl p-5 md:p-6 shadow-md flex flex-col gap-4 text-left">
+      <section className="bg-gradient-to-br from-amber-50 via-white to-orange-50 border-2 border-amber-400 rounded-3xl p-4 md:p-5 shadow-md flex flex-col gap-3 text-left">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-200/80 pb-3">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-base shadow-xs">
@@ -269,7 +270,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
           className={`cursor-pointer rounded-3xl p-5 md:p-6 border-3 transition-all flex flex-col md:flex-row items-center justify-between gap-5 relative group ${
             isMusicExplorerUnlocked
               ? 'bg-gradient-to-r from-amber-100 via-orange-100 to-amber-100 border-amber-400 shadow-lg hover:shadow-xl hover:border-amber-500 hover:-translate-y-0.5'
-              : 'bg-white/80 border-slate-200 hover:border-amber-300 opacity-90 hover:opacity-100'
+              : 'bg-white/80 border-slate-200 hover:border-[#e6c27a] opacity-90 hover:opacity-100'
           }`}
         >
           {/* Badge Icon & Info */}
@@ -293,7 +294,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                   className={`text-[10px] font-black px-2 py-0.5 rounded-full shadow-xs ${
                     isMusicExplorerUnlocked
                       ? 'bg-emerald-500 text-white'
-                      : 'bg-amber-100 text-amber-900 border border-amber-300'
+                      : 'bg-amber-100 text-amber-900 border border-[#e6c27a]'
                   }`}
                 >
                   {isMusicExplorerUnlocked ? '✅ 已榮獲' : `🔒 進行中 (${currentStreak}/3 天)`}
@@ -311,7 +312,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
 
               {/* Requirement pill */}
               <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                <span className="bg-white/80 border border-amber-300 text-amber-950 font-bold px-2.5 py-1 rounded-xl">
+                <span className="bg-white/80 border border-[#e6c27a] text-amber-950 font-bold px-2.5 py-1 rounded-xl">
                   🎯 解鎖條件：連續 3 天開啟 App 且每日練習超過 5 分鐘
                 </span>
                 <span className="text-slate-500 font-mono text-[11px]">
@@ -377,25 +378,25 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
       </section>
 
       {/* Filter Tabs & Tablet View Mode Switcher */}
-      <div className="flex items-center justify-between border-b-2 border-slate-200 pb-3 flex-wrap gap-2 text-left">
+      <div className="concert-ribbon flex items-center justify-between rounded-2xl px-4 py-3 flex-wrap gap-2 text-left">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-base font-black text-slate-900">
+          <span className="font-display text-base font-extrabold text-[#e6c27a]">
             全部榮譽勳章名錄
           </span>
-          <span className="bg-amber-100 text-amber-900 text-xs font-black px-2.5 py-0.5 rounded-full font-mono">
+          <span className="bg-[#e6c27a]/20 text-[#e6c27a] text-xs font-black px-2.5 py-0.5 rounded-full font-mono">
             已解鎖 {progress.unlockedBadges.length} / {LESSONS_DATABASE.length + 1}
           </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap ml-auto">
           {/* Tablet Display Mode Switcher */}
-          <div className="flex items-center bg-amber-50 p-1 rounded-2xl border border-amber-200 text-xs font-bold">
+          <div className="flex items-center bg-[#0e132b]/70 p-1 rounded-2xl border border-[#e6c27a]/30 text-xs font-bold">
             <button
               onClick={() => setViewMode('carousel')}
               className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${
                 viewMode === 'carousel'
-                  ? 'bg-amber-400 text-slate-950 font-black shadow-xs'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] font-black shadow-xs'
+                  : 'text-[#fffbf2]/80 hover:text-white'
               }`}
               title="平板手勢水平滑動查看"
             >
@@ -406,8 +407,8 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
               onClick={() => setViewMode('grid')}
               className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${
                 viewMode === 'grid'
-                  ? 'bg-amber-400 text-slate-950 font-black shadow-xs'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] font-black shadow-xs'
+                  : 'text-[#fffbf2]/80 hover:text-white'
               }`}
               title="全覽網格排列"
             >
@@ -417,13 +418,13 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl text-xs font-bold text-slate-600">
+          <div className="flex items-center gap-1 bg-[#0e132b]/70 p-1 rounded-2xl border border-[#e6c27a]/30 text-xs font-bold text-[#fffbf2]/80">
             <button
               onClick={() => setFilterCategory('all')}
               className={`px-2.5 py-1.5 rounded-xl transition ${
                 filterCategory === 'all'
-                  ? 'bg-white text-slate-900 font-black shadow-xs'
-                  : 'hover:text-slate-900'
+                  ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] font-black shadow-xs'
+                  : 'hover:text-white'
               }`}
             >
               全部 ({LESSONS_DATABASE.length + 1})
@@ -432,8 +433,8 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
               onClick={() => setFilterCategory('special')}
               className={`px-2.5 py-1.5 rounded-xl transition ${
                 filterCategory === 'special'
-                  ? 'bg-white text-amber-900 font-black shadow-xs'
-                  : 'hover:text-slate-900'
+                  ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] font-black shadow-xs'
+                  : 'hover:text-white'
               }`}
             >
               特別紀念 (1)
@@ -442,8 +443,8 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
               onClick={() => setFilterCategory('lessons')}
               className={`px-2.5 py-1.5 rounded-xl transition ${
                 filterCategory === 'lessons'
-                  ? 'bg-white text-blue-900 font-black shadow-xs'
-                  : 'hover:text-slate-900'
+                  ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] font-black shadow-xs'
+                  : 'hover:text-white'
               }`}
             >
               課程挑戰 ({LESSONS_DATABASE.length})
@@ -454,7 +455,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
 
       {/* Horizontal Carousel Controls if in Carousel Mode */}
       {viewMode === 'carousel' && (
-        <div className="flex items-center justify-between px-1 text-xs text-slate-500 font-bold">
+        <div className="flex items-center justify-between px-1 text-xs text-[#fffbf2]/75 font-bold">
           <span className="flex items-center gap-1.5">
             <span>👈👉</span>
             <span>手指左右滑動或點擊兩側箭頭瀏覽全部勳章，點擊已解鎖勳章即刻放大慶祝！</span>
@@ -462,14 +463,14 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => handleScroll('left')}
-              className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition active:scale-95 border border-slate-200 shadow-xs flex items-center gap-1"
+              className="px-3 py-1 rounded-xl bg-[#171e42] hover:bg-[#1d2452] text-[#e6c27a] font-black text-xs transition active:scale-95 border border-[#e6c27a]/40 shadow-xs flex items-center gap-1"
             >
               <span>◀</span>
               <span>向左滑</span>
             </button>
             <button
               onClick={() => handleScroll('right')}
-              className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition active:scale-95 border border-slate-200 shadow-xs flex items-center gap-1"
+              className="px-3 py-1 rounded-xl bg-[#171e42] hover:bg-[#1d2452] text-[#e6c27a] font-black text-xs transition active:scale-95 border border-[#e6c27a]/40 shadow-xs flex items-center gap-1"
             >
               <span>向右滑</span>
               <span>▶</span>
@@ -499,7 +500,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                 ? 'scale-125 rotate-3 z-50 ring-4 ring-amber-400 shadow-2xl bg-amber-200'
                 : isMusicExplorerUnlocked
                 ? 'bg-gradient-to-b from-amber-100/95 to-amber-200/90 border-amber-400 shadow-md hover:shadow-xl hover:border-amber-500 hover:-translate-y-1'
-                : 'bg-white border-amber-200 opacity-80 hover:opacity-100 hover:border-amber-300'
+                : 'bg-white border-amber-200 opacity-80 hover:opacity-100 hover:border-[#e6c27a]'
             }`}
             title={isMusicExplorerUnlocked ? '點擊查看「音樂探索家」紀念勳章詳情' : '連續 3 天每日練習滿 5 分鐘解鎖'}
           >
@@ -717,7 +718,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex items-center gap-3">
+                <div className="bg-amber-50 border-2 border-[#e6c27a] rounded-2xl p-4 flex items-center gap-3">
                   <span className="text-3xl">💪</span>
                   <div className="text-xs text-amber-950 font-bold leading-relaxed">
                     <strong>加油！再接再厲！</strong>只要連續三天每日練習超過 5 分鐘，系統就會自動發放「{selectedCommemorativeBadge.title}」專屬紀念勳章喔！
@@ -777,7 +778,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
             role="dialog"
             aria-modal="true"
           >
-            <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-amber-300 flex flex-col gap-5 text-slate-800 animate-scale-up max-h-[90vh] overflow-y-auto scrollbar-thin">
+            <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 md:p-8 shadow-2xl border-4 border-[#e6c27a] flex flex-col gap-5 text-slate-800 animate-scale-up max-h-[90vh] overflow-y-auto scrollbar-thin">
               {/* Close Button */}
               <button
                 onClick={() => setSelectedBadgeLesson(null)}
@@ -892,7 +893,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="bg-amber-50/70 border-2 border-amber-300 rounded-2xl p-4 flex flex-col gap-1.5 text-xs text-amber-950 font-medium">
+                  <div className="bg-amber-50/70 border-2 border-[#e6c27a] rounded-2xl p-4 flex flex-col gap-1.5 text-xs text-amber-950 font-medium">
                     <strong className="text-sm font-black text-amber-900 block">
                       🔒 如何解鎖這個榮譽徽章？
                     </strong>
@@ -949,7 +950,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
 
             {/* Certificate Header */}
             <div className="flex items-center gap-2 text-amber-700 font-bold uppercase tracking-widest text-xs">
-              ★ KaiQuest Piano Adventure Official Certificate ★
+              ★ Kai Piano 鋼琴大冒險 Official Certificate ★
             </div>
             <h2 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900">
               小小鋼琴探險家榮譽證書
@@ -971,7 +972,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
             </div>
 
             {/* Stats Summary */}
-            <div className="grid grid-cols-3 gap-6 bg-white/70 rounded-2xl p-4 w-full max-w-md border border-amber-300">
+            <div className="grid grid-cols-3 gap-6 bg-white/70 rounded-2xl p-4 w-full max-w-md border border-[#e6c27a]">
               <div className="flex flex-col">
                 <span className="text-xs text-slate-500 font-semibold">完成課數</span>
                 <span className="text-xl font-black text-slate-900">{lessonsCompletedCount} / 12</span>
@@ -1010,7 +1011,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between w-full max-w-md pt-3 text-xs text-slate-600 border-t border-amber-300">
+            <div className="flex items-center justify-between w-full max-w-md pt-3 text-xs text-slate-600 border-t border-[#e6c27a]">
               <div className="text-left font-mono">
                 證書發行日期: {new Date().toLocaleDateString('zh-TW')}
               </div>
@@ -1037,6 +1038,7 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

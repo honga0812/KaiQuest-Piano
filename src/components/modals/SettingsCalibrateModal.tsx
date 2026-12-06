@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { UserProgress, InputMode, CalibrationResult } from '../../types/piano';
 import { micAdapter } from '../../audio/microphoneAdapter';
-import { midiAdapter } from '../../audio/midiAdapter';
+import { midiAdapter, MidiDeviceInfo } from '../../audio/midiAdapter';
+import { bleMidiAdapter, BleMidiState } from '../../audio/bleMidiAdapter';
+import { pianoSynth, TimbreStatus } from '../../audio/pianoSynthesizer';
 import { exportProgressToJson, clearAllLocalData } from '../../utils/storage';
 
 interface SettingsCalibrateModalProps {
@@ -34,6 +36,36 @@ export const SettingsCalibrateModal: React.FC<SettingsCalibrateModalProps> = ({
   const [testCents, setTestCents] = useState(0);
   const [testRms, setTestRms] = useState(0);
 
+  // MIDI, BLE MIDI & Piano Timbre state
+  const [midiDevices, setMidiDevices] = useState<MidiDeviceInfo[]>(midiAdapter.getConnectedDevices());
+  const [selectedMidiId, setSelectedMidiId] = useState<string>(midiAdapter.getSelectedDevice() || '');
+  const [localSynthEnabled, setLocalSynthEnabled] = useState<boolean>(midiAdapter.getLocalSynthEnabled());
+  const [bleState, setBleState] = useState<BleMidiState>(bleMidiAdapter.getState());
+  const [lastMidiTest, setLastMidiTest] = useState<{ note: string; velocity: number } | null>(null);
+  const [timbreStatus, setTimbreStatus] = useState<TimbreStatus>(pianoSynth.getTimbreStatus());
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const unsubDevices = midiAdapter.subscribeDevices(setMidiDevices);
+    const unsubBle = bleMidiAdapter.subscribeState(setBleState);
+    const unsubTimbre = pianoSynth.subscribeTimbreStatus(setTimbreStatus);
+    const unsubMidiNote = midiAdapter.subscribe((ev) => {
+      setLastMidiTest({ note: ev.noteName, velocity: ev.velocity ?? 100 });
+    });
+
+    if (progress.selectedInputMode === 'midi' && midiAdapter.isSupported()) {
+      midiAdapter.ensureStarted().catch(() => {});
+    }
+
+    return () => {
+      unsubDevices();
+      unsubBle();
+      unsubTimbre();
+      unsubMidiNote();
+    };
+  }, [isOpen, progress.selectedInputMode]);
+
   useEffect(() => {
     if (!isTestingMic || !isOpen) return;
     const unsub = micAdapter.subscribePitchMonitor?.((data) => {
@@ -52,6 +84,41 @@ export const SettingsCalibrateModal: React.FC<SettingsCalibrateModalProps> = ({
   if (!isOpen) return null;
 
   const isMidiSupported = midiAdapter.isSupported();
+  const isBleSupported = bleMidiAdapter.isSupported();
+  const isAppleTouchDevice =
+    typeof navigator !== 'undefined' &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+  const handleSelectMidiMode = async () => {
+    if (!isMidiSupported && !isBleSupported) return;
+    onUpdateInputMode('midi');
+    if (isMidiSupported) {
+      await midiAdapter.ensureStarted();
+    }
+  };
+
+  const handleToggleLocalSynth = () => {
+    const next = !localSynthEnabled;
+    setLocalSynthEnabled(next);
+    midiAdapter.setLocalSynthEnabled(next);
+  };
+
+  const handleChangeSelectedDevice = (id: string) => {
+    setSelectedMidiId(id);
+    midiAdapter.setSelectedDevice(id || null);
+  };
+
+  const handleBleConnectToggle = async () => {
+    if (bleState.isConnected) {
+      bleMidiAdapter.disconnect();
+    } else {
+      const ok = await bleMidiAdapter.connect();
+      if (ok) {
+        onUpdateInputMode('midi');
+      }
+    }
+  };
 
   const handleToggleTestMic = async () => {
     if (isTestingMic) {
@@ -148,6 +215,29 @@ export const SettingsCalibrateModal: React.FC<SettingsCalibrateModalProps> = ({
         {/* Tab 1: Input Mode */}
         {activeTab === 'input' && (
           <div className="flex flex-col gap-3 py-2 text-left">
+            {/* Piano Timbre Preload Status Banner */}
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-amber-500/30">
+              <div className="flex items-center gap-2 text-xs">
+                <span>🎹</span>
+                <span className="font-bold text-amber-200">
+                  {timbreStatus.mode === 'sampled'
+                    ? `Yamaha C5 平台鋼琴音色已就緒 (${timbreStatus.loadedCount}/${timbreStatus.totalCount})`
+                    : timbreStatus.mode === 'loading'
+                    ? `平台鋼琴音色預載中 (${timbreStatus.loadedCount}/${timbreStatus.totalCount})...`
+                    : '平台鋼琴音色待機中（點擊預載）'}
+                </span>
+              </div>
+              {timbreStatus.mode !== 'sampled' && (
+                <button
+                  type="button"
+                  onClick={() => pianoSynth.preloadSamples()}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] font-bold border border-amber-400/40 transition"
+                >
+                  立即預載
+                </button>
+              )}
+            </div>
+
             <span className="text-xs font-semibold text-slate-300">選擇當前琴音來源：</span>
 
             <div
@@ -165,31 +255,146 @@ export const SettingsCalibrateModal: React.FC<SettingsCalibrateModalProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                直接放置於直立鋼琴、平台鋼琴或電鋼琴譜架上，辨識單音旋律。
+                直接放置於直立鋼琴、平台鋼琴或電鋼琴譜架上，免接線即可辨識旋律。
               </p>
             </div>
 
             <div
-              onClick={() => isMidiSupported && onUpdateInputMode('midi')}
+              onClick={handleSelectMidiMode}
               className={`p-4 rounded-2xl border transition ${
-                !isMidiSupported
-                  ? 'opacity-40 cursor-not-allowed bg-slate-950 border-slate-800'
+                !isMidiSupported && !isBleSupported
+                  ? 'opacity-60 cursor-not-allowed bg-slate-950 border-slate-800'
                   : progress.selectedInputMode === 'midi'
                   ? 'bg-blue-600/20 border-blue-500 ring-2 ring-blue-500/50 cursor-pointer'
                   : 'bg-slate-800/80 border-slate-700 cursor-pointer'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-white">🎹 USB MIDI 鍵盤</span>
-                {!isMidiSupported ? (
-                  <span className="text-[10px] text-slate-500 font-mono">此設備不支援 Web MIDI</span>
+                <span className="text-sm font-bold text-white">🎹 USB / 藍牙 MIDI 鍵盤</span>
+                {!isMidiSupported && !isBleSupported ? (
+                  <span className="text-[10px] text-amber-400 font-mono">Safari 原生不支援</span>
                 ) : progress.selectedInputMode === 'midi' ? (
                   <span className="text-xs text-blue-400 font-bold">使用中 ✓</span>
                 ) : null}
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                桌面 Chrome / Edge 支援直接讀取電鋼琴 NoteOn 與力度。
+                支援 USB MIDI（熱插拔）與藍牙 BLE MIDI，完整讀取力度、放鍵與延音踏板（CC64）。
               </p>
+
+              {/* MIDI Control Panel (USB selector, BLE connect, Local Synth toggle, Live test) */}
+              {(isMidiSupported || isBleSupported) && (
+                <div
+                  className="mt-3 pt-3 border-t border-slate-700/80 flex flex-col gap-2.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Device Dropdown */}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-[11px] text-slate-300 font-semibold">
+                      <span>已連接 MIDI 裝置 ({midiDevices.length})</span>
+                      {isMidiSupported && (
+                        <button
+                          type="button"
+                          onClick={() => midiAdapter.ensureStarted()}
+                          className="text-blue-400 hover:text-blue-300 underline"
+                        >
+                          重新掃描 USB
+                        </button>
+                      )}
+                    </div>
+                    <select
+                      value={selectedMidiId}
+                      onChange={(e) => handleChangeSelectedDevice(e.target.value)}
+                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500"
+                    >
+                      <option value="">
+                        {midiDevices.length > 0
+                          ? `監聽全部已連接裝置 (${midiDevices.length} 台)`
+                          : '尚未偵測到 MIDI 鍵盤（插上 USB 或連接藍牙後自動顯示）'}
+                      </option>
+                      {midiDevices.map((dev) => (
+                        <option key={dev.id} value={dev.id}>
+                          {dev.transport === 'ble' ? '📡 ' : '🔌 '}
+                          {dev.name}
+                          {dev.manufacturer ? ` (${dev.manufacturer})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* BLE MIDI Button */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isBleSupported && (
+                      <button
+                        type="button"
+                        disabled={bleState.isConnecting}
+                        onClick={handleBleConnectToggle}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                          bleState.isConnected
+                            ? 'bg-emerald-600/20 border border-emerald-500/60 text-emerald-300 hover:bg-emerald-600/30'
+                            : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                        }`}
+                      >
+                        {bleState.isConnecting
+                          ? '📡 搜尋藍牙鋼琴中...'
+                          : bleState.isConnected
+                          ? `📡 已連線：${bleState.deviceName}（點擊斷開）`
+                          : '📡 連接藍牙鋼琴 (BLE MIDI)'}
+                      </button>
+                    )}
+
+                    {/* Live MIDI Test Indicator */}
+                    <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px]">
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          lastMidiTest ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'
+                        }`}
+                      />
+                      <span className="text-slate-300 font-mono">
+                        {lastMidiTest
+                          ? `試彈：${lastMidiTest.note} (力度 ${lastMidiTest.velocity})`
+                          : '彈奏任意鍵測試訊號'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {bleState.error && (
+                    <p className="text-[11px] text-rose-400">{bleState.error}</p>
+                  )}
+
+                  {/* Local Piano Synth Monitor Toggle */}
+                  <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-slate-100">
+                        🔊 本機平台鋼琴音色發聲（Local Synth）
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        外接無喇叭 MIDI 鍵盤請開啟；若電鋼琴本身已開喇叭，可關閉避免雙重琴聲。
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={localSynthEnabled}
+                      onChange={handleToggleLocalSynth}
+                      className="w-4 h-4 accent-blue-500 cursor-pointer shrink-0"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {/* Honest iPadOS Safari Guidance */}
+              {(!isMidiSupported || isAppleTouchDevice) && (
+                <div
+                  className="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <strong className="text-amber-100">🍎 iPadOS Safari 連線說明：</strong>
+                  Apple Safari 原生尚未開放 Web MIDI 與 Web Bluetooth API。
+                  <br />
+                  • <strong>最簡單免設定</strong>：直接選用上方「🎙️ 麥克風辨音」放上譜架即可彈奏！
+                  <br />
+                  • <strong>想在 iPad 接 USB / 藍牙 MIDI</strong>：可從 App Store 下載支援 Web MIDI 的瀏覽器（如 <strong>WebMIDI Browser</strong> 或支援藍牙 MIDI 的 <strong>Bluefy</strong>）開啟本頁即可連線。
+                </div>
+              )}
             </div>
 
             <div

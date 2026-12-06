@@ -175,11 +175,11 @@ export const MagneticStudioDock: React.FC<MagneticStudioDockProps> = ({
             ? { left: `${dragPos.x}px`, top: `${dragPos.y}px`, right: 'auto' }
             : undefined
         }
-        className={`fixed ${dragPos ? '' : 'top-20 right-3'} z-40 flex items-center gap-1.5 select-none touch-none cursor-grab active:cursor-grabbing`}
+        className={`fixed ${dragPos ? '' : 'bottom-[122px] right-2.5 md:bottom-16 md:right-3'} z-40 flex items-center gap-1.5 select-none touch-none cursor-grab active:cursor-grabbing`}
       >
         <button
           type="button"
-          className={`flex items-center gap-2 px-3.5 py-2.5 rounded-full border-2 shadow-xl backdrop-blur-md transition-all active:scale-95 group ${
+          className={`flex items-center gap-2 px-2 py-1.5 xl:px-3 xl:py-2 rounded-full border-2 shadow-xl backdrop-blur-md transition-all active:scale-95 group ${
             isOpen
               ? 'bg-amber-400 border-white text-slate-950 ring-4 ring-amber-400/40'
               : 'bg-white/95 hover:bg-white border-amber-300 text-slate-800'
@@ -200,7 +200,7 @@ export const MagneticStudioDock: React.FC<MagneticStudioDockProps> = ({
             {activeMentor === 'kai' && <EliLionSvg size={32} />}
           </div>
 
-          <div className="flex flex-col text-left pr-1">
+          <div className="hidden xl:flex flex-col text-left pr-1">
             <span className="text-xs font-black leading-tight flex items-center gap-1 text-slate-900">
               <span>{currentMentorInfo.name}</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold">
@@ -603,7 +603,7 @@ export const MagneticStudioDock: React.FC<MagneticStudioDockProps> = ({
             {/* Bottom Quick Dismiss */}
             <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
               <span className="text-[11px] text-slate-400 font-medium">
-                KaiQuest 磁吸式極簡設計
+                Kai Piano 磁吸式極簡設計
               </span>
               <button
                 onClick={() => setIsOpen(false)}

@@ -18,215 +18,23 @@ export const ExplorerKaiSvg: React.FC<CharacterSvgProps> = ({
   size = 120,
   mood = 'idle',
 }) => {
-  const isListening = mood === 'listening';
   const isCelebrating = mood === 'celebrating';
-  const isHappy = mood === 'happy' || mood === 'celebrating';
+  const dim = typeof size === 'number' ? `${size}px` : size;
+  const portrait = isCelebrating ? 'repertoire' : mood === 'listening' ? 'theory' : 'welcome';
 
+  // Unified 3D Disney-style Fox Conductor Kai (bust portrait) - shared across the whole app
   return (
-    <svg
-      viewBox="0 0 160 180"
-      width={size}
-      height={size}
-      className={`overflow-visible select-none drop-shadow-md ${className}`}
+    <span
+      className={`inline-block shrink-0 overflow-hidden rounded-full border-[3px] border-[#e6c27a] bg-[#0e132b] shadow-[0_0_18px_rgba(245,158,11,0.4)] select-none ${isCelebrating ? 'animate-bounce' : ''} ${className}`}
+      style={{ width: dim, height: dim }}
     >
-      <defs>
-        {/* Soft 3D Lighting Gradients */}
-        <linearGradient id="kaiSkin" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FED7AA" />
-          <stop offset="100%" stopColor="#FDBA74" />
-        </linearGradient>
-        <linearGradient id="kaiHair" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1E293B" />
-          <stop offset="60%" stopColor="#0F172A" />
-          <stop offset="100%" stopColor="#020617" />
-        </linearGradient>
-        <linearGradient id="kaiVest" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#65A30D" />
-          <stop offset="100%" stopColor="#4D7C0F" />
-        </linearGradient>
-        <linearGradient id="kaiBackpack" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FBBF24" />
-          <stop offset="100%" stopColor="#D97706" />
-        </linearGradient>
-        <linearGradient id="goldKBadge" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FDE047" />
-          <stop offset="100%" stopColor="#CA8A04" />
-        </linearGradient>
-        <linearGradient id="binocularsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1E3A8A" />
-          <stop offset="100%" stopColor="#0F172A" />
-        </linearGradient>
-        <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#F59E0B" floodOpacity="0.4" />
-        </filter>
-      </defs>
-
-      {/* Backpack visible behind shoulders */}
-      <g id="backpack">
-        <rect x="36" y="80" width="88" height="60" rx="20" fill="url(#kaiBackpack)" />
-        <path d="M 44,95 C 44,80 116,80 116,95" stroke="#B45309" strokeWidth="4" fill="none" />
-      </g>
-
-      {/* Body & Shirt */}
-      <rect x="52" y="90" width="56" height="54" rx="14" fill="#F8FAFC" />
-
-      {/* Explorer Green Vest */}
-      <g id="vest">
-        {/* Left Vest Flap */}
-        <path d="M 50,90 L 68,90 L 68,142 L 50,138 Z" fill="url(#kaiVest)" />
-        {/* Right Vest Flap */}
-        <path d="M 110,90 L 92,90 L 92,142 L 110,138 Z" fill="url(#kaiVest)" />
-        {/* Vest Collar */}
-        <path d="M 48,90 Q 80,104 112,90" fill="none" stroke="#365314" strokeWidth="3" />
-        {/* Left Pocket */}
-        <rect x="52" y="112" width="13" height="15" rx="3" fill="#3F6212" />
-        {/* Right Pocket */}
-        <rect x="95" y="112" width="13" height="15" rx="3" fill="#3F6212" />
-
-        {/* Signature Round Yellow 'K' Badge on Right Chest */}
-        <g id="k-badge" filter="url(#softGlow)">
-          <circle cx="101" cy="98" r="7.5" fill="url(#goldKBadge)" stroke="#FFFFFF" strokeWidth="1.2" />
-          <text
-            x="101"
-            y="101.5"
-            fontSize="8.5"
-            fontWeight="900"
-            fontFamily="sans-serif"
-            fill="#0F172A"
-            textAnchor="middle"
-          >
-            K
-          </text>
-        </g>
-      </g>
-
-      {/* Navy Blue Binoculars hanging on chest */}
-      <g id="binoculars" transform="translate(71, 100)">
-        {/* Strap */}
-        <path d="M -16,-12 Q 9,-4 34,-12" fill="none" stroke="#0F172A" strokeWidth="2.2" />
-        {/* Left & Right Barrels */}
-        <rect x="0" y="2" width="8" height="20" rx="3.5" fill="url(#binocularsGrad)" stroke="#38BDF8" strokeWidth="0.8" />
-        <rect x="10" y="2" width="8" height="20" rx="3.5" fill="url(#binocularsGrad)" stroke="#38BDF8" strokeWidth="0.8" />
-        <rect x="6" y="8" width="6" height="5" rx="1" fill="#475569" />
-        {/* Lens reflection */}
-        <ellipse cx="4" cy="20" rx="2.5" ry="1.2" fill="#38BDF8" />
-        <ellipse cx="14" cy="20" rx="2.5" ry="1.2" fill="#38BDF8" />
-      </g>
-
-      {/* Head and Neck */}
-      <rect x="73" y="78" width="14" height="14" rx="4" fill="url(#kaiSkin)" />
-
-      {/* Cute Head */}
-      <g id="kai-head">
-        {/* Face */}
-        <ellipse cx="80" cy="54" rx="32" ry="28" fill="url(#kaiSkin)" />
-
-        {/* Ears with inner detail */}
-        <ellipse cx="48" cy="56" rx="5.5" ry="7" fill="url(#kaiSkin)" />
-        <ellipse cx="49" cy="56" rx="2.5" ry="4" fill="#F472B6" opacity="0.4" />
-        <ellipse cx="112" cy="56" rx="5.5" ry="7" fill="url(#kaiSkin)" />
-        <ellipse cx="111" cy="56" rx="2.5" ry="4" fill="#F472B6" opacity="0.4" />
-
-        {/* Rosy Cheeks */}
-        <circle cx="59" cy="62" r="5.5" fill="#FB7185" opacity="0.4" />
-        <circle cx="101" cy="62" r="5.5" fill="#FB7185" opacity="0.4" />
-
-        {/* Eyebrows */}
-        <path
-          d={isListening ? "M 59,38 Q 67,36 73,40" : "M 60,39 Q 67,35 73,39"}
-          fill="none"
-          stroke="#0F172A"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path
-          d={isCelebrating ? "M 87,40 Q 93,35 101,38" : "M 87,39 Q 93,35 100,39"}
-          fill="none"
-          stroke="#0F172A"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-
-        {/* Big Sparkling Eyes (Warm Dark Brown with Dual Catchlights) */}
-        <g id="eyes">
-          {/* Left Eye */}
-          <ellipse cx="66" cy="49" rx="7" ry="9" fill="#0F172A" />
-          <ellipse cx="66" cy="52" rx="4" ry="4.5" fill="#78350F" />
-          <circle cx="64" cy="46" r="2.8" fill="#FFFFFF" />
-          <circle cx="68" cy="52" r="1.3" fill="#FFFFFF" />
-
-          {/* Right Eye */}
-          {mood === 'curious' ? (
-            // Playful wink
-            <path d="M 87,51 Q 94,46 101,51" fill="none" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
-          ) : (
-            <>
-              <ellipse cx="94" cy="49" rx="7" ry="9" fill="#0F172A" />
-              <ellipse cx="94" cy="52" rx="4" ry="4.5" fill="#78350F" />
-              <circle cx="92" cy="46" r="2.8" fill="#FFFFFF" />
-              <circle cx="96" cy="52" r="1.3" fill="#FFFFFF" />
-            </>
-          )}
-        </g>
-
-        {/* Cute Small Button Nose */}
-        <ellipse cx="80" cy="56" rx="2" ry="1.5" fill="#C2410C" opacity="0.75" />
-
-        {/* Cheerful Mouth */}
-        {isHappy ? (
-          <path
-            d="M 70,62 Q 80,74 90,62 C 86,72 74,72 70,62 Z"
-            fill="#E11D48"
-            stroke="#9F1239"
-            strokeWidth="1.2"
-          />
-        ) : (
-          <path
-            d="M 73,63 Q 80,68 87,63"
-            fill="none"
-            stroke="#9F1239"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        )}
-
-        {/* Fluffy Black Layered Hair (Signature Style from Storyboard) */}
-        <g id="hair">
-          {/* Back Volume */}
-          <path
-            d="M 44,48 C 38,20 60,8 80,8 C 102,8 124,20 116,48 C 122,36 120,24 110,14 C 98,2 62,2 50,14 C 40,24 38,36 44,48 Z"
-            fill="url(#kaiHair)"
-          />
-          {/* Front Bangs & Side Locks */}
-          <path
-            d="M 44,40 C 44,22 55,16 66,16 C 72,16 76,20 80,24 C 85,18 94,14 104,16 C 114,18 118,32 116,42 C 112,34 104,30 96,33 C 90,35 86,42 80,34 C 74,44 64,32 54,34 C 48,36 45,40 44,40 Z"
-            fill="url(#kaiHair)"
-          />
-          {/* Left Hair Tuft Accent */}
-          <path d="M 42,32 C 34,26 36,18 45,18 C 42,24 43,28 42,32 Z" fill="url(#kaiHair)" />
-          {/* Right Hair Tuft Accent */}
-          <path d="M 118,32 C 126,26 124,18 115,18 C 118,24 117,28 118,32 Z" fill="url(#kaiHair)" />
-        </g>
-      </g>
-
-      {/* Explorer Magnifying Glass Held in Hand */}
-      <g id="magnifying-glass" transform="translate(18, 70)">
-        <ellipse cx="14" cy="14" rx="12" ry="12" fill="#E0F2FE" fillOpacity="0.45" stroke="#F59E0B" strokeWidth="3" />
-        <line x1="23" y1="23" x2="36" y2="36" stroke="#92400E" strokeWidth="4.5" strokeLinecap="round" />
-        {/* Glass reflection streak */}
-        <path d="M 7,10 Q 14,5 20,8" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
-        {/* Hand holding glass */}
-        <circle cx="30" cy="30" r="5" fill="url(#kaiSkin)" />
-      </g>
-
-      {/* Sparkles / Explorer Compass on Right */}
-      {isCelebrating && (
-        <g id="celebration-sparkles">
-          <text x="130" y="40" fontSize="16" className="animate-ping">✨</text>
-          <text x="14" y="45" fontSize="14" className="animate-bounce">⭐</text>
-        </g>
-      )}
-    </svg>
+      <img
+        src={`/images/kai/kai_${portrait}.png`}
+        alt="Kai 音樂廳指揮家"
+        className="h-full w-full object-cover object-top"
+        draggable={false}
+      />
+    </span>
   );
 };
 

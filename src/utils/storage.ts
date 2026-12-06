@@ -18,7 +18,7 @@ const DEFAULT_PROGRESS: UserProgress = {
   longestStreak: 0,
   totalNotesPlayed: 0,
   calibration: DEFAULT_CALIBRATION,
-  teacherNotes: ['歡迎來到 KaiQuest 鋼琴奇幻冒險！準備好展開美妙的音樂旅程！'],
+  teacherNotes: ['歡迎來到 Kai Piano 鋼琴大冒險！準備好展開美妙的音樂旅程！'],
   studentName: '小琴童探險家',
 };
 
@@ -109,7 +109,7 @@ export function exportProgressToJson(): void {
   const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(progress, null, 2));
   const downloadAnchor = document.createElement('a');
   downloadAnchor.setAttribute('href', dataStr);
-  downloadAnchor.setAttribute('download', `KaiQuest_Piano_Progress_${new Date().toISOString().slice(0, 10)}.json`);
+  downloadAnchor.setAttribute('download', `KaiPiano_Progress_${new Date().toISOString().slice(0, 10)}.json`);
   document.body.appendChild(downloadAnchor);
   downloadAnchor.click();
   downloadAnchor.remove();

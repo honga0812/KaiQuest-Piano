@@ -198,7 +198,7 @@ export const TECHNIQUE_GAMES: TechniqueGameDef[] = [
     shortDesc: '完全不中斷完成 8 小節全速連貫演奏，累積 100% 探險能量！',
     instruction: '心無旁騖，將五指技巧、連奏與穩定節拍發揮到極致！',
     bpm: 88,
-    badgeName: 'KaiQuest 冒險英雄',
+    badgeName: 'Kai Piano 冒險英雄',
     badgeIcon: '👑',
     notes: [
       { id: 'g10-1', midiNote: 60, noteName: 'C4', solfege: 'Do', numbered: '1', durationBeats: 1, fingerNumber: 1, hand: 'right', lyrics: 'C', lyricEn: 'C', measureIndex: 0 },

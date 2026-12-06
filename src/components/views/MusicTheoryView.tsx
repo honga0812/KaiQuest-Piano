@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { pianoSynth } from '../../audio/pianoSynthesizer';
+import { midiAdapter } from '../../audio/midiAdapter';
+import { InputMode, PianoNoteEvent } from '../../types/piano';
 import { FoxPracticeCorner } from '../mascot/FoxPracticeCorner';
 import { TheoryStaffInteractive, ClefType, TheoryStaffNoteItem } from '../piano/TheoryStaffInteractive';
 import { MusicStaffComponent, MusicStaffItem } from '../piano/MusicStaffComponent';
@@ -43,8 +45,48 @@ interface QuizQuestion {
   };
 }
 
-export const MusicTheoryView: React.FC = () => {
+interface MusicTheoryViewProps {
+  inputMode?: InputMode;
+}
+
+const TREBLE_MIDI_TO_POS: Record<number, { line?: number; space?: number }> = {
+  64: { line: 1 },
+  65: { space: 1 },
+  67: { line: 2 },
+  69: { space: 2 },
+  71: { line: 3 },
+  72: { space: 3 },
+  74: { line: 4 },
+  76: { space: 4 },
+  77: { line: 5 },
+};
+
+const BASS_MIDI_TO_POS: Record<number, { line?: number; space?: number }> = {
+  43: { line: 1 },
+  45: { space: 1 },
+  47: { line: 2 },
+  48: { space: 2 },
+  50: { line: 3 },
+  52: { space: 3 },
+  53: { line: 4 },
+  55: { space: 4 },
+  57: { line: 5 },
+};
+
+const ALTO_MIDI_TO_LINE: Record<number, number> = {
+  53: 1,
+  57: 2,
+  60: 3,
+  64: 4,
+  67: 5,
+};
+
+export const MusicTheoryView: React.FC<MusicTheoryViewProps> = ({
+  inputMode = 'microphone',
+}) => {
   const [activeTab, setActiveTab] = useState<TheorySubTab>('overview');
+  const [liveMidiLabel, setLiveMidiLabel] = useState<string>('');
+  const [selectedGrandMidi, setSelectedGrandMidi] = useState<number | undefined>(undefined);
 
   // Metronome for Rhythm unit
   const [bpm, setBpm] = useState(80);
@@ -67,6 +109,50 @@ export const MusicTheoryView: React.FC = () => {
 
   // Grand staff selected note
   const [selectedStaffNote, setSelectedStaffNote] = useState<MusicStaffItem | TheoryStaffNoteItem | null>(null);
+
+  // Subscribe to external MIDI keyboard so playing highlights & triggers notes on the active theory staff/piano
+  useEffect(() => {
+    if (inputMode === 'midi') {
+      midiAdapter.ensureStarted?.().catch(() => {
+        // ignore if unsupported or blocked before gesture
+      });
+    }
+
+    let clearLabelTimer: number | undefined;
+    const unsubMidi = midiAdapter.subscribe((ev: PianoNoteEvent) => {
+      setLiveMidiLabel(`${ev.noteName} (${ev.solfege})`);
+      if (clearLabelTimer) window.clearTimeout(clearLabelTimer);
+      clearLabelTimer = window.setTimeout(() => setLiveMidiLabel(''), 2000);
+
+      // Highlight across relevant staves
+      setSelectedGrandMidi(ev.midiNote);
+      setSelectedTrebleMidi(ev.midiNote);
+      setSelectedBassMidi(ev.midiNote);
+      setSelectedAltoMidi(ev.midiNote);
+
+      const treblePos = TREBLE_MIDI_TO_POS[ev.midiNote];
+      if (treblePos) {
+        setTrebleHighlightLine(treblePos.line);
+        setTrebleHighlightSpace(treblePos.space);
+      }
+
+      const bassPos = BASS_MIDI_TO_POS[ev.midiNote];
+      if (bassPos) {
+        setBassHighlightLine(bassPos.line);
+        setBassHighlightSpace(bassPos.space);
+      }
+
+      const altoLine = ALTO_MIDI_TO_LINE[ev.midiNote];
+      if (altoLine !== undefined) {
+        setAltoHighlightLine(altoLine);
+      }
+    });
+
+    return () => {
+      unsubMidi();
+      if (clearLabelTimer) window.clearTimeout(clearLabelTimer);
+    };
+  }, [inputMode]);
 
   // Quiz state
   const [quizScore, setQuizScore] = useState(0);
@@ -234,84 +320,117 @@ export const MusicTheoryView: React.FC = () => {
     setCurrentQuizIndex((prev) => (prev + 1) % quizQuestions.length);
   };
 
+  const theoryTabs: { id: TheorySubTab; label: string; shortLabel: string; icon: string }[] = [
+    { id: 'overview', label: '大譜表與中央 C', shortLabel: '大譜表', icon: '🌌' },
+    { id: 'beats', label: '拍子與時值', shortLabel: '拍子時值', icon: '⏱️' },
+    { id: 'treble', label: '高音譜 (右手)', shortLabel: '高音譜', icon: '🎼' },
+    { id: 'bass', label: '低音譜 (左手)', shortLabel: '低音譜', icon: '🐻' },
+    { id: 'alto', label: '中音譜 (C譜號)', shortLabel: '中音譜', icon: '🎻' },
+    { id: 'quiz', label: '樂理闖關測驗', shortLabel: '闖關測驗', icon: '🏆' },
+  ];
+
   return (
-    <div className="flex flex-col gap-6 w-full max-w-6xl mx-auto p-4 md:p-6 select-none">
-      {/* Top Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-700 via-purple-800 to-amber-600 p-6 md:p-8 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 border-2 border-amber-300/40 text-left">
-        <div className="flex flex-col gap-2 z-10 max-w-xl">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-yellow-300 font-mono bg-yellow-950/70 px-3 py-1 rounded-full border border-yellow-400/40">
-              🎼 鋼琴小天才必修 · 互動樂理小學堂
+    <div className="w-full pb-20 md:pb-10 select-none">
+      {/* Option B: Sleek 48px Royal Theatre Header Bar */}
+      <header className="sticky top-0 z-20 min-h-[48px] px-3 md:px-5 py-1.5 bg-[#0e132b]/95 border-b border-[#e6c27a]/35 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
+        {/* Left: Brand Title & Live MIDI Pill */}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="font-display text-sm sm:text-base font-black text-[#fcd34d] flex items-center gap-1.5 whitespace-nowrap">
+            <span>🎼</span>
+            <span>魔法樂理劇場</span>
+          </span>
+          {(inputMode === 'midi' || liveMidiLabel) && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-950/80 border border-purple-400/50 text-[11px] font-mono font-bold text-purple-200">
+              <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
+              <span>🎹 {liveMidiLabel ? `MIDI ${liveMidiLabel}` : 'MIDI 就緒'}</span>
             </span>
-          </div>
-          <h1 className="text-2xl md:text-4xl font-black text-white tracking-tight drop-shadow-md">
-            五線譜、譜號與拍子探險
-          </h1>
-          <p className="text-xs md:text-sm text-indigo-100 font-bold leading-relaxed">
-            真實呈現五條線與四個間！高音譜表、低音譜表、中音譜表與大譜表全面配備直觀五線譜輔助，秒懂音符位置與時值長度，點擊音符即時彈奏琴音！
-          </p>
+          )}
         </div>
 
-        {/* Mascot */}
-        <div className="z-10 shrink-0 flex items-center gap-3">
-          <div className="bg-slate-900/80 border border-amber-400/60 p-3.5 rounded-2xl text-xs font-bold text-amber-200 shadow-xl max-w-[210px]">
-            <p className="font-extrabold text-white">🦊 小狐狸 Kai 導師：</p>
-            <p className="mt-1">「高音譜像美麗小鳥，低音譜像沈穩大熊，中音譜照亮中央C，中央C是握手的地方喔！」</p>
-          </div>
-        </div>
-
-        <div className="absolute -right-8 -bottom-8 w-64 h-64 rounded-full bg-amber-400/30 blur-3xl pointer-events-none" />
-      </div>
-
-      {/* Navigation Tabs Bar - Bright, Playful & Large */}
-      <div className="flex flex-wrap items-center gap-2.5 bg-amber-150/80 border-2 border-amber-300 p-2 rounded-3xl shadow-sm">
-        {[
-          { id: 'overview', label: '🌟 大譜表與中央 C', icon: '🌌' },
-          { id: 'beats', label: '⏱️ 拍子與音符時值', icon: '🥁' },
-          { id: 'treble', label: '🎼 高音五線譜 (右手)', icon: '🌸' },
-          { id: 'bass', label: '🎵 低音五線譜 (左手)', icon: '🐻' },
-          { id: 'alto', label: '🎻 中音五線譜 (C譜號)', icon: '🎻' },
-          { id: 'quiz', label: '🎮 樂理闖關測驗', icon: '🏆' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id as TheorySubTab)}
-            className={`flex-1 min-w-[150px] py-3 px-4 rounded-2xl font-black text-sm md:text-base transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-95 ${
-              activeTab === tab.id
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/30 scale-[1.02]'
-                : 'text-amber-950 hover:bg-amber-200/80 bg-white/70'
-            }`}
+        {/* Center: Compact 6-Unit Pill Switcher (Desktop/iPad) & Select Dropdown (Mobile) */}
+        <div className="flex items-center gap-2 flex-1 justify-end md:justify-center min-w-0">
+          {/* Mobile compact dropdown */}
+          <select
+            aria-label="切換樂理單元"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as TheorySubTab)}
+            className="md:hidden bg-[#171e42] text-[#fcd34d] border border-[#e6c27a]/50 rounded-xl px-2.5 py-1 text-xs font-black outline-none"
           >
-            <span className="text-xl">{tab.icon}</span>
-            <span>{tab.label}</span>
+            {theoryTabs.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.icon} {t.shortLabel}
+              </option>
+            ))}
+          </select>
+
+          {/* Tablet/Desktop compact pill bar */}
+          <nav className="hidden md:flex items-center gap-1 bg-[#171e42]/80 p-1 rounded-2xl border border-[#e6c27a]/30 overflow-x-auto">
+            {theoryTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-2.5 lg:px-3 py-1 rounded-xl font-black text-xs transition-all flex items-center gap-1 whitespace-nowrap active:scale-95 ${
+                  activeTab === tab.id
+                    ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] shadow-sm'
+                    : 'text-[#fffbf2]/80 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <span>{tab.icon}</span>
+                <span>{tab.shortLabel}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        {/* Right: Quiz Score & Streak Badge */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('quiz')}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#171e42] border border-[#e6c27a]/35 text-[11px] sm:text-xs font-black text-[#e6c27a] hover:bg-[#1f2854] transition"
+            title="前往樂理闖關測驗"
+          >
+            <span>⭐ {quizScore}</span>
+            {quizStreak > 0 && <span className="text-amber-300">· 🔥{quizStreak}</span>}
           </button>
-        ))}
-      </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 pt-3 md:px-5 md:pt-4">
 
       {/* ============================================================== */}
       {/* Tab 1: Grand Staff & Overview (大譜表與中央 C 宇宙) */}
       {/* ============================================================== */}
       {activeTab === 'overview' && (
-        <div className="flex flex-col gap-6 text-left">
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-5">
-            <div className="flex items-center gap-4">
-              <span className="text-4xl">🌌</span>
-              <div>
-                <h2 className="text-xl md:text-2xl font-black text-amber-950">
-                  大譜表 (The Grand Staff)：雙手合奏的五線譜宇宙
-                </h2>
-                <p className="text-base text-slate-700 font-bold mt-1">
-                  鋼琴音樂同時使用「高音譜表」與「低音譜表」，左側垂直的中括弧（Brace）將兩組五線譜鎖定在一起。中央 C4 就像這座銀河正中央的太空站！
-                </p>
+        <div className="flex flex-col gap-4 text-left">
+          <div className="ivory-card rounded-3xl p-4 md:p-5 shadow-md flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <div className="flex items-center gap-2.5">
+                <span className="text-2xl">🌌</span>
+                <div>
+                  <h2 className="text-base md:text-lg font-black text-amber-950">
+                    大譜表 (The Grand Staff)：高音右手 + 低音左手 + 中央 C 彩虹橋
+                  </h2>
+                </div>
               </div>
+              {selectedStaffNote && (
+                <span className="text-xs font-black bg-amber-100 text-amber-950 border border-[#e6c27a] px-2.5 py-1 rounded-xl font-mono">
+                  已選：{selectedStaffNote.noteName} ({selectedStaffNote.solfege}) · {selectedStaffNote.positionLabel}
+                </span>
+              )}
             </div>
 
             {/* Interactive Dynamic MusicStaffComponent for Grand Staff */}
             <MusicStaffComponent
               clef="grand"
               title="🌟 互動大譜表 (The Grand Staff)"
-              subtitle="上方高音譜（右手旋律區）+ 下方低音譜（左手伴奏區）+ 中央C彩虹橋，點擊音符發聲並同步對照琴鍵！"
-              onNoteClick={(note) => setSelectedStaffNote(note)}
+              subtitle="點擊譜面音符或彈奏外接 MIDI 鍵盤，即時高亮五線譜與鋼琴琴鍵！"
+              selectedMidi={selectedGrandMidi}
+              onNoteClick={(note) => {
+                setSelectedGrandMidi(note.midiNote);
+                setSelectedStaffNote(note);
+              }}
             />
           </div>
         </div>
@@ -323,10 +442,10 @@ export const MusicTheoryView: React.FC = () => {
       {activeTab === 'beats' && (
         <div className="flex flex-col gap-6 text-left">
           {/* Note Values Family Card - Bright & Cheerful */}
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
+          <div className="ivory-card rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
             <div className="flex items-center justify-between flex-wrap gap-3 border-b-2 border-amber-200 pb-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-amber-100 rounded-2xl border border-amber-300 shadow-xs flex items-center justify-center">
+                <div className="p-2 bg-amber-100 rounded-2xl border border-[#e6c27a] shadow-xs flex items-center justify-center">
                   <QuarterNoteSvg size={38} color="#D97706" />
                 </div>
                 <div>
@@ -338,7 +457,7 @@ export const MusicTheoryView: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <div className="text-sm bg-amber-100 border-2 border-amber-300 text-amber-950 font-black px-4 py-1.5 rounded-full shadow-sm">
+              <div className="text-sm bg-amber-100 border-2 border-[#e6c27a] text-amber-950 font-black px-4 py-1.5 rounded-full shadow-sm">
                 以 4/4 拍為例
               </div>
             </div>
@@ -346,10 +465,10 @@ export const MusicTheoryView: React.FC = () => {
             {/* Note Types Grid (Including 1/2 beat & 1/4 beat explicitly explained) */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {/* Whole Note */}
-              <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+              <div className="bg-amber-50/80 border-2 border-[#e6c27a] rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-16 h-12 bg-amber-100 rounded-xl border border-amber-300 flex items-center justify-center shadow-xs">
+                    <div className="w-16 h-12 bg-amber-100 rounded-xl border border-[#e6c27a] flex items-center justify-center shadow-xs">
                       <WholeNoteSvg size={44} color="#D97706" />
                     </div>
                     <span className="px-3 py-1 rounded-full text-sm font-black bg-amber-200 text-amber-950">
@@ -522,7 +641,7 @@ export const MusicTheoryView: React.FC = () => {
           </div>
 
           {/* Rest Symbols Family Card (休止符家族：靜音也是音樂的一種魔法) */}
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
+          <div className="ivory-card rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
             <div className="flex items-center justify-between flex-wrap gap-3 border-b-2 border-amber-200 pb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-indigo-100 rounded-2xl border border-indigo-300 shadow-xs flex items-center justify-center">
@@ -544,8 +663,8 @@ export const MusicTheoryView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Whole Rest */}
-              <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-4 flex flex-col items-center text-center shadow-xs">
-                <div className="w-20 h-14 bg-white rounded-xl border border-amber-300 flex items-center justify-center mb-2 shadow-xs">
+              <div className="bg-amber-50/80 border-2 border-[#e6c27a] rounded-2xl p-4 flex flex-col items-center text-center shadow-xs">
+                <div className="w-20 h-14 bg-white rounded-xl border border-[#e6c27a] flex items-center justify-center mb-2 shadow-xs">
                   <WholeRestSvg size={44} color="#D97706" />
                 </div>
                 <h4 className="text-base font-black text-amber-950">全休止符</h4>
@@ -602,7 +721,7 @@ export const MusicTheoryView: React.FC = () => {
           </div>
 
           {/* Accidentals Family Card (變音記號家族：升、降、本位記號) */}
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
+          <div className="ivory-card rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
             <div className="flex items-center justify-between flex-wrap gap-3 border-b-2 border-amber-200 pb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-purple-100 rounded-2xl border border-purple-300 shadow-xs flex items-center justify-center">
@@ -674,10 +793,10 @@ export const MusicTheoryView: React.FC = () => {
               </div>
 
               {/* Natural */}
-              <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-5 flex flex-col justify-between shadow-xs">
+              <div className="bg-amber-50/80 border-2 border-[#e6c27a] rounded-2xl p-5 flex flex-col justify-between shadow-xs">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-16 h-14 bg-white rounded-xl border border-amber-300 flex items-center justify-center shadow-xs">
+                    <div className="w-16 h-14 bg-white rounded-xl border border-[#e6c27a] flex items-center justify-center shadow-xs">
                       <NaturalSvg size={36} color="#D97706" />
                     </div>
                     <span className="px-3 py-1 rounded-full text-xs font-black bg-amber-200 text-amber-950">
@@ -803,18 +922,18 @@ export const MusicTheoryView: React.FC = () => {
       {/* Tab 3: Treble Clef in Depth (高音譜表深度解說 + 輔助五線譜) */}
       {/* ============================================================== */}
       {activeTab === 'treble' && (
-        <div className="flex flex-col gap-6 text-left">
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
-            <div className="flex items-center gap-4 border-b-2 border-amber-200 pb-4">
-              <div className="p-2 bg-amber-100 rounded-2xl border border-amber-300 shadow-xs flex items-center justify-center">
-                <TrebleClefSvg size={48} color="#D97706" />
+        <div className="flex flex-col gap-4 text-left">
+          <div className="ivory-card rounded-3xl p-4 md:p-5 shadow-md flex flex-col gap-4 text-slate-900">
+            <div className="flex items-center gap-3 pb-2 border-b border-amber-200/80">
+              <div className="p-1.5 bg-amber-100 rounded-xl border border-[#e6c27a] shadow-xs flex items-center justify-center shrink-0">
+                <TrebleClefSvg size={32} color="#D97706" />
               </div>
-              <div>
-                <h2 className="text-xl md:text-2xl font-black text-amber-950">
+              <div className="min-w-0">
+                <h2 className="text-base md:text-lg font-black text-amber-950">
                   高音五線譜 (Treble Staff / G 譜號)
                 </h2>
-                <p className="text-base text-slate-700 font-bold mt-1">
-                  由五條平行橫線和四個間構成，由下往上數：第1線、第2線...第5線！
+                <p className="text-xs md:text-sm text-slate-600 font-bold truncate">
+                  由下往上數 5 條線、4 個間，點擊譜面或彈奏 MIDI 鍵盤即時試聽對照！
                 </p>
               </div>
             </div>
@@ -842,7 +961,7 @@ export const MusicTheoryView: React.FC = () => {
             {/* Treble Formula Mnemonic Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Lines Mnemonic */}
-              <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-5 flex flex-col gap-3 shadow-sm">
+              <div className="bg-amber-50/80 border-2 border-[#e6c27a] rounded-2xl p-5 flex flex-col gap-3 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-base font-black text-amber-950">
                     🎵 五條線上的音 (Lines: E - G - B - D - F)
@@ -928,7 +1047,7 @@ export const MusicTheoryView: React.FC = () => {
             </div>
 
             {/* Origin Story */}
-            <div className="bg-amber-100/70 border-2 border-amber-300 rounded-2xl p-5 text-sm md:text-base text-amber-950 font-bold flex items-start gap-3 shadow-sm">
+            <div className="bg-amber-100/70 border-2 border-[#e6c27a] rounded-2xl p-5 text-sm md:text-base text-amber-950 font-bold flex items-start gap-3 shadow-sm">
               <span className="text-3xl shrink-0">📖</span>
               <div>
                 <strong className="text-amber-950 font-black">高音譜號（G譜號）的小故事：</strong>
@@ -943,18 +1062,18 @@ export const MusicTheoryView: React.FC = () => {
       {/* Tab 4: Bass Clef in Depth (低音譜表深度解說 + 輔助五線譜) */}
       {/* ============================================================== */}
       {activeTab === 'bass' && (
-        <div className="flex flex-col gap-6 text-left">
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
-            <div className="flex items-center gap-4 border-b-2 border-amber-200 pb-4">
-              <div className="p-2 bg-purple-100 rounded-2xl border border-purple-300 shadow-xs flex items-center justify-center">
-                <BassClefSvg size={44} color="#7C3AED" />
+        <div className="flex flex-col gap-4 text-left">
+          <div className="ivory-card rounded-3xl p-4 md:p-5 shadow-md flex flex-col gap-4 text-slate-900">
+            <div className="flex items-center gap-3 pb-2 border-b border-amber-200/80">
+              <div className="p-1.5 bg-purple-100 rounded-xl border border-purple-300 shadow-xs flex items-center justify-center shrink-0">
+                <BassClefSvg size={30} color="#7C3AED" />
               </div>
-              <div>
-                <h2 className="text-xl md:text-2xl font-black text-amber-950">
+              <div className="min-w-0">
+                <h2 className="text-base md:text-lg font-black text-amber-950">
                   低音五線譜 (Bass Staff / F 譜號)
                 </h2>
-                <p className="text-base text-slate-700 font-bold mt-1">
-                  左手最親密的好夥伴！穩重大器，是鋼琴和聲與低音聲部的大地根基。
+                <p className="text-xs md:text-sm text-slate-600 font-bold truncate">
+                  左手低音伴奏好夥伴，兩顆圓點夾住第 4 線 Fa (F3)！
                 </p>
               </div>
             </div>
@@ -1025,7 +1144,7 @@ export const MusicTheoryView: React.FC = () => {
               </div>
 
               {/* Spaces Mnemonic */}
-              <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-5 flex flex-col gap-3 shadow-sm">
+              <div className="bg-amber-50/80 border-2 border-[#e6c27a] rounded-2xl p-5 flex flex-col gap-3 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-base font-black text-amber-950">
                     🎶 四個間裡的音 (Spaces: A - C - E - G)
@@ -1084,18 +1203,18 @@ export const MusicTheoryView: React.FC = () => {
       {/* Tab 5: Alto Clef in Depth (中音譜表深度解說 + 輔助五線譜) */}
       {/* ============================================================== */}
       {activeTab === 'alto' && (
-        <div className="flex flex-col gap-6 text-left">
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
-            <div className="flex items-center gap-4 border-b-2 border-amber-200 pb-4">
-              <div className="p-2 bg-amber-100 rounded-2xl border border-amber-300 shadow-xs flex items-center justify-center">
-                <AltoClefSvg size={44} color="#D97706" />
+        <div className="flex flex-col gap-4 text-left">
+          <div className="ivory-card rounded-3xl p-4 md:p-5 shadow-md flex flex-col gap-4 text-slate-900">
+            <div className="flex items-center gap-3 pb-2 border-b border-amber-200/80">
+              <div className="p-1.5 bg-amber-100 rounded-xl border border-[#e6c27a] shadow-xs flex items-center justify-center shrink-0">
+                <AltoClefSvg size={30} color="#D97706" />
               </div>
-              <div>
-                <h2 className="text-xl md:text-2xl font-black text-amber-950">
+              <div className="min-w-0">
+                <h2 className="text-base md:text-lg font-black text-amber-950">
                   中音五線譜 (Alto Staff / C 譜號)
                 </h2>
-                <p className="text-base text-slate-700 font-bold mt-1">
-                  音樂世界中非常神奇的「可移動 C 譜號」！凹口對準哪一條線，那一條線就是中央 C (C4)！
+                <p className="text-xs md:text-sm text-slate-600 font-bold truncate">
+                  中心凹口精準對準第 3 線 = 中央 C (C4)，點擊或彈奏 MIDI 即時對照！
                 </p>
               </div>
             </div>
@@ -1117,7 +1236,7 @@ export const MusicTheoryView: React.FC = () => {
 
             {/* Alto Clef Explanation Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-5 flex flex-col gap-3 shadow-sm">
+              <div className="bg-amber-50/80 border-2 border-[#e6c27a] rounded-2xl p-5 flex flex-col gap-3 shadow-sm">
                 <span className="text-base font-black text-amber-950">
                   🎯 為什麼叫 C 譜號？核心解密
                 </span>
@@ -1140,7 +1259,7 @@ export const MusicTheoryView: React.FC = () => {
                   如果用高音譜寫，會有很多下加線；如果用低音譜寫，會有許多上加線。因此使用中音譜表，常用音符正好舒適地落在五條線正中央！
                 </p>
                 <div className="flex items-center gap-2 mt-auto">
-                  <span className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 font-black text-sm border border-amber-300">
+                  <span className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 font-black text-sm border border-[#e6c27a]">
                     🎻 中提琴專屬
                   </span>
                   <span className="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-950 font-black text-sm border border-sky-300">
@@ -1158,7 +1277,7 @@ export const MusicTheoryView: React.FC = () => {
       {/* ============================================================== */}
       {activeTab === 'quiz' && (
         <div className="flex flex-col gap-6 text-left">
-          <div className="bg-white border-3 border-amber-300 rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
+          <div className="ivory-card rounded-3xl p-6 md:p-8 shadow-md flex flex-col gap-6 text-slate-900">
             {/* Quiz Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-200 pb-4">
               <div className="flex items-center gap-3">
@@ -1175,7 +1294,7 @@ export const MusicTheoryView: React.FC = () => {
 
               {/* Score & Streak */}
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-4 py-2 rounded-2xl text-amber-950 font-black text-base shadow-sm">
+                <div className="flex items-center gap-2 bg-amber-100 border-2 border-[#e6c27a] px-4 py-2 rounded-2xl text-amber-950 font-black text-base shadow-sm">
                   <span>⭐ 總得分:</span>
                   <span className="text-blue-700">{quizScore} 題</span>
                 </div>
@@ -1188,7 +1307,7 @@ export const MusicTheoryView: React.FC = () => {
             </div>
 
             {/* Quiz Card */}
-            <div className="bg-amber-50/70 border-2 border-amber-300 rounded-3xl p-6 md:p-8 flex flex-col gap-5 shadow-sm">
+            <div className="bg-amber-50/70 border-2 border-[#e6c27a] rounded-3xl p-6 md:p-8 flex flex-col gap-5 shadow-sm">
               <div className="flex items-center justify-between text-sm md:text-base text-amber-950 font-black">
                 <span>題目 {currentQuizIndex + 1} / {quizQuestions.length}</span>
                 {currentQuiz.midiHint && (
@@ -1307,6 +1426,7 @@ export const MusicTheoryView: React.FC = () => {
             : undefined
         }
       />
+      </div>
     </div>
   );
 };

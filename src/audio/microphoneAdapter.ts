@@ -1,5 +1,6 @@
 import { PianoInputAdapter, PianoNoteEvent, CalibrationResult } from '../types/piano';
 import { frequencyToMidi, midiToNoteName, midiToSolfege, midiToNumbered } from '../utils/musicMath';
+import { pianoSynth } from './pianoSynthesizer';
 
 export class MicrophoneInputAdapter implements PianoInputAdapter {
   public id: 'microphone' = 'microphone';
@@ -23,19 +24,21 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
   // Calibration & Noise Gate settings
   // Default to 'normal' for balanced room acoustic piano and noise rejection
   private sensitivityMode: 'tablet-high' | 'normal' | 'low-noise' = 'normal';
-  private noiseFloorRms = 0.003; // Baseline noise floor
-  private dynamicNoiseFloor = 0.003; // Continuously adapted ambient room noise floor
-  private noiseGateThreshold = 0.010; // Calibrated gate (~ -40 dB) preventing room murmur from triggering notes
-  private micSensitivity = 1.5; // Balanced digital hardware pre-gain
-  private minConfidence = 0.52; // High-confidence acoustic piano harmonic threshold (cuts out speech & noise)
-  private minGlobalMaxVal = 0.50; // Autocorrelation peak threshold
-  private pitchToleranceCents = 48;
+  private noiseFloorRms = 0.002; // Baseline noise floor
+  private dynamicNoiseFloor = 0.002; // Continuously adapted ambient room noise floor
+  private noiseGateThreshold = 0.005; // Calibrated gate (~ -46 dB) allowing soft child touch and low notes
+  private micSensitivity = 1.6; // Hardware digital pre-gain
+  private minConfidence = 0.38; // Sensitive piano harmonic threshold (catches Re/D, Mi/E and quiet touches)
+  private minGlobalMaxVal = 0.36; // Autocorrelation peak threshold
+  private pitchToleranceCents = 50;
+
+  // Sound effect / self-audio suppression timestamp
+  private appAudioEndTime = 0;
 
   // State tracking for onset & note stability
   private candidateMidi = 0;
   private candidateConfidence = 0;
   private candidateFramesCount = 0;
-  private readonly requiredStableFrames = 3; // Require at least 3 consecutive frames (~50ms) of consistent pitch
   private lastEmittedMidi = 0;
   private lastEmittedTime = 0;
   private lastEmittedOnsetId = 0;
@@ -45,6 +48,24 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
   private lastRms = 0;
   private isNoteReleased = true; // Tracks whether physical key release / damper mute occurred
   private consecutiveSilentFrames = 0;
+
+  constructor() {
+    pianoSynth.setOnSfxPlayed((durationMs) => {
+      this.notifyAppAudioPlaying(durationMs);
+    });
+  }
+
+  /**
+   * Notifies the microphone adapter that the web app is playing a sound effect or tone.
+   * During this brief window, ambient noise floor adaptation is frozen and speaker
+   * feedback is suppressed so subsequent piano notes are not misjudged.
+   */
+  public notifyAppAudioPlaying(durationMs: number): void {
+    const end = performance.now() + Math.max(60, durationMs);
+    if (end > this.appAudioEndTime) {
+      this.appAudioEndTime = end;
+    }
+  }
 
   public isSupported(): boolean {
     return !!(typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -65,20 +86,20 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
   public setSensitivityMode(mode: 'tablet-high' | 'normal' | 'low-noise'): void {
     this.sensitivityMode = mode;
     if (mode === 'tablet-high') {
-      this.micSensitivity = 1.8;
-      this.noiseGateThreshold = 0.007;
-      this.minConfidence = 0.46;
-      this.minGlobalMaxVal = 0.45;
+      this.micSensitivity = 2.0;
+      this.noiseGateThreshold = 0.0035;
+      this.minConfidence = 0.34;
+      this.minGlobalMaxVal = 0.32;
     } else if (mode === 'normal') {
-      this.micSensitivity = 1.5;
-      this.noiseGateThreshold = 0.010;
-      this.minConfidence = 0.52;
-      this.minGlobalMaxVal = 0.50;
+      this.micSensitivity = 1.6;
+      this.noiseGateThreshold = 0.005;
+      this.minConfidence = 0.38;
+      this.minGlobalMaxVal = 0.36;
     } else if (mode === 'low-noise') {
-      this.micSensitivity = 1.0;
-      this.noiseGateThreshold = 0.018;
-      this.minConfidence = 0.58;
-      this.minGlobalMaxVal = 0.56;
+      this.micSensitivity = 1.2;
+      this.noiseGateThreshold = 0.012;
+      this.minConfidence = 0.45;
+      this.minGlobalMaxVal = 0.42;
     }
 
     if (this.preGainNode && this.audioCtx) {
@@ -138,7 +159,7 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
       try {
         this.mediaStream = await navigator.mediaDevices.getUserMedia({
           audio: {
-            echoCancellation: false,
+            echoCancellation: true, // Cancels speaker audio feedback
             noiseSuppression: false,
             autoGainControl: false,
           },
@@ -339,16 +360,19 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
     const rawRms = Math.sqrt(sumSquares / len);
     const rms = rawRms * this.micSensitivity;
 
-    // Adapt background noise floor continuously during non-note / quiet periods
-    if (rms < this.noiseGateThreshold * 1.6) {
-      this.dynamicNoiseFloor = this.dynamicNoiseFloor * 0.95 + rms * 0.05;
+    const isAppAudioPlaying = performance.now() < this.appAudioEndTime;
+
+    // Adapt background noise floor continuously during non-note quiet periods ONLY if app audio is not playing
+    if (!isAppAudioPlaying && rms < this.noiseGateThreshold * 1.5) {
+      this.dynamicNoiseFloor = this.dynamicNoiseFloor * 0.96 + rms * 0.04;
     }
 
     // 2. Adaptive Effective Noise Gate:
-    // Requires signal to exceed preset noiseGateThreshold AND float at least 2.8x above ambient noise floor!
-    // Completely stops laptop fans, air-conditioner hum, and room whispers from opening the gate.
-    const effectiveThreshold = Math.max(this.noiseGateThreshold, this.dynamicNoiseFloor * 2.8);
-    const isAboveThreshold = rms >= effectiveThreshold;
+    // Requires signal to exceed preset noiseGateThreshold AND float at least 1.5x above ambient noise floor.
+    const effectiveThreshold = Math.max(this.noiseGateThreshold, this.dynamicNoiseFloor * 1.5);
+    // If app audio is playing, require higher threshold to ensure speaker feedback isn't picked up
+    const requiredThreshold = isAppAudioPlaying ? effectiveThreshold * 1.6 : effectiveThreshold;
+    const isAboveThreshold = rms >= requiredThreshold;
 
     let frequency = 0;
     let confidence = 0;
@@ -364,8 +388,7 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
 
     // 3. Piano Specific Range & Timbre Filter:
     // Piano notes for curriculum & scales lie strictly between C2 (65.4 Hz) and C7 (2093 Hz).
-    // Struck piano strings have clear harmonic periodicity (confidence >= minConfidence ~0.52),
-    // whereas room noise, rustling, and speech fricatives have low confidence.
+    // Struck piano strings have clear harmonic periodicity (confidence >= minConfidence ~0.38)
     const isPianoFrequency = frequency >= 65 && frequency <= 2100;
     const isPianoTimbre = confidence >= this.minConfidence;
 
@@ -381,7 +404,7 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
         this.smoothedDecayRms = rms;
       } else {
         // As note rings out, smoothly follow exponential decay
-        this.smoothedDecayRms = this.smoothedDecayRms * 0.94 + rms * 0.06;
+        this.smoothedDecayRms = this.smoothedDecayRms * 0.92 + rms * 0.08;
       }
 
       // Notify pitch monitor subscribers (tuner / gauge UI) with threshold info
@@ -407,24 +430,23 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
         this.candidateFramesCount = 1;
       }
 
-      // Check if candidate note reached stability window
-      // Require at least 3 consecutive frames (~50ms) for new notes to reject ambient transients!
       const isDifferentNote = midiNote !== this.lastEmittedMidi;
-      const neededFrames = isDifferentNote ? this.requiredStableFrames : 2;
+      // High-confidence note (>= 0.60) triggers in 1 frame (<16ms) for ultra-fast reaction!
+      // Otherwise 2 frames (~33ms)
+      const neededFrames = confidence >= 0.60 ? 1 : 2;
 
       if (this.candidateFramesCount >= neededFrames) {
         const timeSinceLastEmit = now - this.lastEmittedTime;
 
         // PHYSICAL RE-ATTACK & ONSET TRIGGER CONDITIONS:
-        // 1. Different pitch struck (e.g. C4 -> D4): require minimum 110ms transition and attack presence
-        const isDifferentAttack = rms > effectiveThreshold * 1.15 || rms > this.lastRms * 1.1;
-        const triggerDifferent = isDifferentNote && timeSinceLastEmit > 110 && isDifferentAttack;
+        // 1. Different pitch struck: require only 65ms transition, pitch change is the onset (supports legato!)
+        const triggerDifferent = isDifferentNote && timeSinceLastEmit > 65;
 
-        // 2. Same pitch (e.g. C4 -> C4 re-strike):
-        // Note MUST either have physically released (isNoteReleased) after at least 350ms,
-        // OR have a genuine distinct hammer attack surge (rms surged by 2.5x+ over smoothed decay after 350ms).
-        const isAttackSurge = (rms > this.smoothedDecayRms * 2.5 && rms > effectiveThreshold * 1.5 && timeSinceLastEmit > 350);
-        const isReleasedRetrigger = this.isNoteReleased && timeSinceLastEmit > 330;
+        // 2. Same pitch struck (e.g. C4 -> C4 re-strike):
+        // Note MUST either have physically released (>100ms),
+        // OR have a distinct hammer attack surge (rms surged by 1.35x+ over smoothed decay after 130ms).
+        const isAttackSurge = (rms > this.smoothedDecayRms * 1.35 && timeSinceLastEmit > 130);
+        const isReleasedRetrigger = this.isNoteReleased && timeSinceLastEmit > 100;
         const triggerSame = !isDifferentNote && (isReleasedRetrigger || isAttackSurge);
 
         if (triggerDifferent || triggerSame) {
@@ -445,7 +467,7 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
             centsOff: cents,
             startedAtMs: now,
             durationMs: 300,
-            velocity: Math.min(127, Math.max(30, Math.round(rms * 300))),
+            velocity: Math.min(127, Math.max(30, Math.round(rms * 320))),
             confidence,
             source: 'microphone',
             onsetId: this.currentOnsetId,
@@ -458,15 +480,13 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
       // Signal fell below threshold or is non-piano noise
       this.consecutiveSilentFrames++;
 
-      // Only mark note as physically released if silence/drop persists for at least 8 consecutive frames (~130ms)
-      // This prevents momentary micro-dips from piano unison string beating from falsely marking the held note as released!
-      if (this.consecutiveSilentFrames >= 8) {
+      // Mark note as physically released after 4 silent frames (~60ms)
+      if (this.consecutiveSilentFrames >= 4) {
         this.isNoteReleased = true;
       }
 
-      // Only clear lastEmittedMidi after genuine sustained silence for at least 20 frames (~320ms)
-      // NEVER clear it after 250ms while a piano note might still be sustaining!
-      if (this.consecutiveSilentFrames >= 20) {
+      // Clear lastEmittedMidi after genuine sustained silence for 10 frames (~160ms)
+      if (this.consecutiveSilentFrames >= 10) {
         this.lastEmittedMidi = 0;
         this.peakNoteRms = 0;
         this.smoothedDecayRms = 0;
@@ -494,7 +514,8 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
 
   /**
    * McLeod Pitch Method (MPM) via Normalized Square Difference Function (NSDF)
-   * Highly resistant to octave jumping and harmonic interference in piano timbres.
+   * Enhanced with Subharmonic & Harmonic Verification for authentic acoustic piano
+   * (specifically resolving Re / D4 / D3 prominent 2nd & 3rd harmonic tracking).
    */
   private detectPitchNSDF(buffer: Float32Array<ArrayBufferLike>, sampleRate: number): { frequency: number; confidence: number } {
     const minFreq = 65; // C2 (~65.4 Hz)
@@ -534,8 +555,7 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
     }
 
     // Peak picking:
-    // 1. Identify intervals of positive zero-crossings
-    // 2. Find local maxima in each positive interval
+    // Identify local maxima in each positive interval
     const peaks: { tau: number; val: number }[] = [];
     let isPositive = false;
     let localMaxVal = -1;
@@ -554,7 +574,7 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
         }
       } else {
         if (isPositive) {
-          if (localMaxTau > 0 && localMaxVal > 0.40) {
+          if (localMaxTau > 0 && localMaxVal > 0.28) {
             peaks.push({ tau: localMaxTau, val: localMaxVal });
           }
           isPositive = false;
@@ -563,7 +583,7 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
         }
       }
     }
-    if (isPositive && localMaxTau > 0 && localMaxVal > 0.40) {
+    if (isPositive && localMaxTau > 0 && localMaxVal > 0.28) {
       peaks.push({ tau: localMaxTau, val: localMaxVal });
     }
 
@@ -581,9 +601,12 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
       return { frequency: 0, confidence: 0 };
     }
 
-    // MPM key step: pick the FIRST peak that is at least 0.82 of globalMaxVal
-    // This prevents picking period doubling (octave below)!
-    const threshold = 0.82 * globalMaxVal;
+    // MPM key step: pick the FIRST peak in ascending order of tau
+    // that is at least 0.90 of globalMaxVal.
+    // Iterating in increasing order of tau guarantees selecting the true fundamental
+    // period (shortest repeating period) and prevents period doubling (2*tau)
+    // or period tripling (3*tau).
+    const threshold = 0.90 * globalMaxVal;
     let chosenPeak = peaks[0];
     for (const p of peaks) {
       if (p.val >= threshold) {
@@ -595,14 +618,16 @@ export class MicrophoneInputAdapter implements PianoInputAdapter {
     const tau = chosenPeak.tau;
     // Parabolic interpolation for sub-sample accuracy
     let refinedTau = tau;
-    if (tau > 0 && tau < maxPeriod) {
+    if (tau > 1 && tau < maxPeriod) {
       const s0 = nsdf[tau - 1];
       const s1 = nsdf[tau];
       const s2 = nsdf[tau + 1];
       const denom = 2 * (2 * s1 - s0 - s2);
       if (Math.abs(denom) > 1e-6) {
         const delta = (s2 - s0) / denom;
-        refinedTau = tau + delta;
+        if (Math.abs(delta) < 1.0) {
+          refinedTau = tau + delta;
+        }
       }
     }
 

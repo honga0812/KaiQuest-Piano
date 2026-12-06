@@ -11,209 +11,257 @@ export const IslandThematicScenery: React.FC<IslandThematicSceneryProps> = ({ th
   return (
     <g id="thematic-scenery" className="select-none pointer-events-none">
       {/* ============================================================== */}
-      {/* 1. AGE 4: SUNNY BEACH (4歲 溫暖金沙海島、彩虹、小火車與海浪)    */}
+      {/* 1. AGE 4 (GHIBLI): SUNNY BEACH & STORYBOOK MEADOW              */}
       {/* ============================================================== */}
       {sceneryType === 'sunny_beach' && (
-        <g id="scenery-sunny-beach">
-          {/* Gentle sea ripples along bottom sea margin */}
-          <path d="M 40,590 Q 95,575 150,590 T 260,590" fill="none" stroke="#BAE6FD" strokeWidth="4" opacity="0.65" strokeLinecap="round" />
-          <path d="M 500,595 Q 570,580 640,595 T 780,595" fill="none" stroke="#BAE6FD" strokeWidth="4" opacity="0.65" strokeLinecap="round" />
+        <g id="scenery-sunny-beach-ghibli">
+          {/* Soft painterly sun glow */}
+          <circle cx="90" cy="65" r="78" fill="#FEF08A" opacity="0.35" />
+          <circle cx="90" cy="65" r="36" fill="#FDE047" stroke="#F59E0B" strokeWidth="3" />
+          <circle cx="90" cy="65" r="24" fill="#FEF9C3" opacity="0.7" />
 
-          {/* Musical Rainbow Arch in the high sky */}
-          <g id="rainbow" opacity="0.85">
-            <path d="M 60,190 Q 500,-110 940,190" fill="none" stroke="#F43F5E" strokeWidth="7" />
-            <path d="M 60,197 Q 500,-103 940,197" fill="none" stroke="#F97316" strokeWidth="7" />
-            <path d="M 60,204 Q 500,-96 940,204" fill="none" stroke="#FBBF24" strokeWidth="7" />
-            <path d="M 60,211 Q 500,-89 940,211" fill="none" stroke="#10B981" strokeWidth="7" />
-            <path d="M 60,218 Q 500,-82 940,218" fill="none" stroke="#3B82F6" strokeWidth="7" />
-            <path d="M 60,225 Q 500,-75 940,225" fill="none" stroke="#8B5CF6" strokeWidth="7" />
+          {/* Fluffy Ghibli cumulus clouds */}
+          <g transform="translate(175, 22)" opacity="0.92">
+            <ellipse cx="52" cy="26" rx="54" ry="22" fill="#FFFFFF" filter="url(#softShadow)" />
+            <circle cx="28" cy="18" r="22" fill="#FFFFFF" />
+            <circle cx="68" cy="15" r="24" fill="#FFFFFF" />
+          </g>
+          <g transform="translate(745, 24)" opacity="0.9">
+            <ellipse cx="48" cy="24" rx="50" ry="20" fill="#FFFFFF" filter="url(#softShadow)" />
+            <circle cx="26" cy="16" r="20" fill="#FFFFFF" />
+            <circle cx="66" cy="14" r="22" fill="#FFFFFF" />
           </g>
 
-          {/* High Sky Clouds */}
-          <g transform="translate(100, 20)" opacity="0.95">
-            <ellipse cx="44" cy="22" rx="46" ry="24" fill="#FFFFFF" filter="url(#softShadow)" />
-            <circle cx="24" cy="14" r="20" fill="#FFFFFF" />
-            <circle cx="62" cy="12" r="22" fill="#FFFFFF" />
-          </g>
-          <g transform="translate(740, 15)" opacity="0.9">
-            <ellipse cx="40" cy="20" rx="42" ry="22" fill="#FFFFFF" filter="url(#softShadow)" />
-            <circle cx="24" cy="12" r="18" fill="#FFFFFF" />
-            <circle cx="56" cy="10" r="20" fill="#FFFFFF" />
+          {/* Soft sea ripples */}
+          <path d="M 35,585 Q 115,570 195,585 T 355,585" fill="none" stroke="#E0F2FE" strokeWidth="3.5" opacity="0.7" strokeLinecap="round" />
+          <path d="M 615,590 Q 700,575 785,590 T 945,590" fill="none" stroke="#E0F2FE" strokeWidth="3.5" opacity="0.7" strokeLinecap="round" />
+
+          {/* Gentle watercolor hill shading inside meadow */}
+          <ellipse cx="500" cy="340" rx="280" ry="110" fill="#A7F3D0" opacity="0.45" />
+
+          {/* Giant Shell Piano Landmark (Center-West Clearing) */}
+          <g transform="translate(365, 255)" filter="url(#softShadow)">
+            <ellipse cx="0" cy="14" rx="46" ry="28" fill="#FEF08A" stroke="#D97706" strokeWidth="2.5" />
+            <rect x="-30" y="6" width="60" height="22" rx="5" fill="#FFFDF7" stroke="#78350F" strokeWidth="2" />
+            <rect x="-20" y="6" width="8" height="12" rx="1.5" fill="#1E293B" />
+            <rect x="-6" y="6" width="8" height="12" rx="1.5" fill="#1E293B" />
+            <rect x="10" y="6" width="8" height="12" rx="1.5" fill="#1E293B" />
+            <text x="0" y="-14" textAnchor="middle" fontSize="20">🐚</text>
           </g>
 
-          {/* Golden Smiling Sun */}
-          <g transform="translate(48, 15)">
-            <circle cx="28" cy="28" r="24" fill="#FDE047" stroke="#F59E0B" strokeWidth="3" />
-            <circle cx="28" cy="28" r="18" fill="#FBBF24" />
-            <circle cx="23" cy="24" r="2" fill="#78350F" />
-            <circle cx="33" cy="24" r="2" fill="#78350F" />
-            <path d="M 24,31 Q 28,35 32,31" stroke="#78350F" strokeWidth="2" fill="none" strokeLinecap="round" />
+          {/* Warm Sunflower Cottage Landmark (Center-East Clearing) */}
+          <g transform="translate(560, 248)" filter="url(#softShadow)">
+            <polygon points="-32,4 0,-26 32,4" fill="#EF4444" stroke="#991B1B" strokeWidth="2" />
+            <rect x="-24" y="4" width="48" height="32" rx="4" fill="#FFFDF7" stroke="#92400E" strokeWidth="2" />
+            <rect x="-8" y="14" width="16" height="22" rx="8" fill="#B45309" />
+            <circle cx="15" cy="16" r="5" fill="#BAE6FD" stroke="#92400E" strokeWidth="1.5" />
+            <text x="36" y="24" fontSize="22">🌻</text>
           </g>
 
-          {/* Central Blue Lagoon in Open Meadow (x=480, y=250) */}
-          <ellipse cx="480" cy="250" rx="70" ry="34" fill="#0284C7" stroke="#38BDF8" strokeWidth="4" opacity="0.92" filter="url(#softShadow)" />
-          <ellipse cx="472" cy="246" rx="52" ry="22" fill="#0EA5E9" opacity="0.85" />
-          <text x="475" y="258" fontSize="22" textAnchor="middle">💦</text>
-
-          {/* Sailboat sailing on Central Lagoon */}
-          <g transform="translate(515, 235) scale(0.95)" filter="url(#softShadow)">
-            <path d="M 0,12 L 26,12 L 21,21 L 4,21 Z" fill="#EF4444" stroke="#B91C1C" strokeWidth="1.5" />
-            <polygon points="13,10 13,-9 24,10" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1" />
-            <polygon points="11,10 11,-4 3,10" fill="#60A5FA" stroke="#2563EB" strokeWidth="1" />
-          </g>
-
-          {/* Tropical Palm Tree in Open Meadow (x=360, y=230) */}
-          <g transform="translate(350, 220) scale(0.95)" filter="url(#softShadow)">
-            <path d="M 16,48 Q 21,16 34,0" stroke="#78350F" strokeWidth="8" fill="none" strokeLinecap="round" />
-            <path d="M 34,0 Q 10,-18 -2,-12" stroke="#15803D" strokeWidth="7" fill="none" strokeLinecap="round" />
-            <path d="M 34,0 Q 54,-22 70,-9" stroke="#15803D" strokeWidth="7" fill="none" strokeLinecap="round" />
-            <circle cx="31" cy="3" r="3.5" fill="#78350F" />
-          </g>
+          {/* Soft wildflowers */}
+          <text x="200" y="385" fontSize="18">🌼</text>
+          <text x="720" y="385" fontSize="18">🌺</text>
+          <text x="495" y="425" fontSize="18">🎵</text>
         </g>
       )}
 
       {/* ============================================================== */}
-      {/* 2. AGE 5: EMERALD FOREST & STONE RUINS (5歲 巨石陣與魔法森林石頭堆) */}
+      {/* 2. AGE 5 (GHIBLI): EMERALD FOREST, CREEK, BRIDGE & MEGALITH    */}
       {/* ============================================================== */}
       {sceneryType === 'emerald_forest' && (
-        <g id="scenery-emerald-forest">
-          {/* Ancient Canopy Silhouettes in Sky Margins */}
-          <ellipse cx="180" cy="35" rx="140" ry="45" fill="#064E3B" opacity="0.75" />
-          <ellipse cx="500" cy="25" rx="160" ry="45" fill="#047857" opacity="0.7" />
-          <ellipse cx="820" cy="30" rx="150" ry="45" fill="#064E3B" opacity="0.75" />
-
-          {/* 1. Ancient Stonehenge Megalith Portal in Central Clearing (x=480, y=240) */}
-          <g transform="translate(455, 225) scale(1.1)" filter="url(#softShadow)">
-            <rect x="0" y="0" width="15" height="40" rx="3" fill="#57534E" stroke="#292524" strokeWidth="2" />
-            <rect x="30" y="0" width="15" height="40" rx="3" fill="#78716C" stroke="#292524" strokeWidth="2" />
-            <rect x="-6" y="-12" width="56" height="14" rx="3.5" fill="#A8A29E" stroke="#44403C" strokeWidth="2" />
-            <text x="22" y="-1" fontSize="10" textAnchor="middle" fill="#34D399" fontWeight="900">ᚱ</text>
-            <text x="-12" y="34" fontSize="16">🗿</text>
+        <g id="scenery-emerald-forest-ghibli">
+          {/* Soft sunlit clouds */}
+          <g transform="translate(55, 22)" opacity="0.88">
+            <ellipse cx="44" cy="20" rx="46" ry="18" fill="#FFFFFF" />
+            <circle cx="24" cy="14" r="16" fill="#FFFFFF" />
+            <circle cx="62" cy="12" r="18" fill="#FFFFFF" />
+          </g>
+          <g transform="translate(795, 26)" opacity="0.88">
+            <ellipse cx="44" cy="20" rx="46" ry="18" fill="#FFFFFF" />
+            <circle cx="26" cy="14" r="16" fill="#FFFFFF" />
           </g>
 
-          {/* 2. Mystical Stone Piles & Boulder Mound (x=360, y=235) */}
-          <g transform="translate(345, 225) scale(0.95)" filter="url(#softShadow)">
-            <polygon points="12,0 0,34 24,34" fill="#78716C" stroke="#44403C" strokeWidth="2" />
-            <polygon points="32,-5 20,32 42,32" fill="#A8A29E" stroke="#44403C" strokeWidth="2" />
-            <text x="22" y="20" fontSize="10" fill="#6EE7B7" fontWeight="bold">✦</text>
-            <text x="42" y="28" fontSize="15">🪨</text>
+          {/* Upper mossy terrace knoll */}
+          <path
+            d="M 110,205 C 180,100 440,92 675,118 C 815,134 890,210 855,275 C 780,320 550,245 340,240 C 210,236 100,250 110,205 Z"
+            fill="#A3E635"
+            opacity="0.32"
+          />
+
+          {/* Sparkling Forest Creek winding north to south */}
+          <path
+            d="M 510,88 C 460,185 555,285 495,410 C 470,468 515,525 505,585"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="28"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          <path
+            d="M 510,88 C 460,185 555,285 495,410 C 470,468 515,525 505,585"
+            fill="none"
+            stroke="#E0F2FE"
+            strokeWidth="6"
+            strokeDasharray="12 12"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+
+          {/* Wooden Piano Bridges spanning the creek */}
+          <g transform="translate(502, 478) rotate(8)" filter="url(#softShadow)">
+            <rect x="-38" y="-14" width="76" height="28" rx="7" fill="#92400E" stroke="#FDE68A" strokeWidth="2.2" />
+            <line x1="-22" y1="-12" x2="-22" y2="12" stroke="#FDE68A" strokeWidth="1.5" opacity="0.65" />
+            <line x1="0" y1="-12" x2="0" y2="12" stroke="#FDE68A" strokeWidth="1.5" opacity="0.65" />
+            <line x1="22" y1="-12" x2="22" y2="12" stroke="#FDE68A" strokeWidth="1.5" opacity="0.65" />
+          </g>
+          <g transform="translate(510, 302)" filter="url(#softShadow)">
+            <rect x="-36" y="-13" width="72" height="26" rx="7" fill="#92400E" stroke="#FDE68A" strokeWidth="2.2" />
+            <line x1="-18" y1="-11" x2="-18" y2="11" stroke="#FDE68A" strokeWidth="1.5" opacity="0.65" />
+            <line x1="0" y1="-11" x2="0" y2="11" stroke="#FDE68A" strokeWidth="1.5" opacity="0.65" />
+            <line x1="18" y1="-11" x2="18" y2="11" stroke="#FDE68A" strokeWidth="1.5" opacity="0.65" />
           </g>
 
-          {/* 3. Glowing Magic Mushrooms in Meadow Center (x=590, y=245) */}
-          <g transform="translate(575, 235) scale(1.05)" filter="url(#softShadow)">
-            <ellipse cx="14" cy="12" rx="16" ry="10" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.5" />
-            <rect x="11" y="12" width="6" height="14" rx="2" fill="#FEF08A" />
-            <circle cx="8" cy="10" r="2.5" fill="#FFFFFF" />
-            <circle cx="16" cy="8" r="3" fill="#FFFFFF" />
-            <text x="22" y="24" fontSize="14">🍄</text>
+          {/* Ancient Megalith Musical Arch (North-East Clearing) */}
+          <g transform="translate(650, 162)" filter="url(#softShadow)">
+            <rect x="-30" y="-10" width="14" height="44" rx="4" fill="#94A3B8" stroke="#475569" strokeWidth="2" />
+            <rect x="16" y="-10" width="14" height="44" rx="4" fill="#94A3B8" stroke="#475569" strokeWidth="2" />
+            <rect x="-38" y="-22" width="76" height="15" rx="5" fill="#CBD5E1" stroke="#475569" strokeWidth="2" />
+            <text x="0" y="18" textAnchor="middle" fontSize="20" fill="#D97706" fontWeight="900">♫</text>
           </g>
 
-          {/* Fireflies floating gently in central meadow */}
-          <circle cx="340" cy="265" r="4" fill="#FDE047" className="animate-ping" opacity="0.85" />
-          <circle cx="530" cy="265" r="4" fill="#4ADE80" className="animate-ping" opacity="0.85" />
+          {/* Pine trees & fairy mushrooms */}
+          <text x="112" y="388" fontSize="30">🌲</text>
+          <text x="155" y="368" fontSize="24">🌲</text>
+          <text x="822" y="218" fontSize="28">🌲</text>
+          <text x="330" y="405" fontSize="22">🍄</text>
+          <text x="720" y="408" fontSize="22">🍄</text>
+          <circle cx="445" cy="215" r="4" fill="#FEF08A" className="animate-ping" opacity="0.85" />
+          <circle cx="620" cy="235" r="4" fill="#FEF08A" className="animate-ping" opacity="0.85" />
         </g>
       )}
 
       {/* ============================================================== */}
-      {/* 3. AGE 6: DEEP OCEAN ATLANTIS (6歲 亞特蘭提斯神秘海底世界)       */}
+      {/* 3. AGE 6 (SYMPHONY PARK): 3 LUMINOUS ISLANDS + TWIN BRIDGES    */}
       {/* ============================================================== */}
       {sceneryType === 'deep_ocean' && (
-        <g id="scenery-deep-ocean">
-          {/* Deep Sea God Rays from top surface */}
-          <polygon points="120,0 240,0 310,620 180,620" fill="#38BDF8" opacity="0.12" />
-          <polygon points="460,0 580,0 680,620 540,620" fill="#67E8F9" opacity="0.1" />
+        <g id="scenery-symphony-archipelago">
+          {/* Starlit Aurora Ribbon */}
+          <path d="M 0,95 Q 250,25 500,85 T 1000,55 L 1000,0 L 0,0 Z" fill="url(#auroraGrad)" opacity="0.45" />
 
-          {/* Rising Bubble Columns in Central Seabed */}
+          {/* Twinkling Starfield */}
           {[
-            { cx: 370, cy: 260, r: 6 },
-            { cx: 375, cy: 230, r: 8 },
-            { cx: 580, cy: 260, r: 7 },
-            { cx: 586, cy: 230, r: 9 },
-          ].map((b, idx) => (
-            <circle
-              key={`bubble-${idx}`}
-              cx={b.cx}
-              cy={b.cy}
-              r={b.r}
-              fill="none"
-              stroke="#BAE6FD"
-              strokeWidth="2"
-              opacity="0.8"
-              className="animate-pulse"
-            />
+            [60, 42, 2], [140, 75, 1.5], [260, 35, 2.2], [380, 62, 1.8], [520, 38, 2.5],
+            [640, 68, 1.6], [760, 32, 2.2], [890, 58, 2], [950, 95, 1.5], [45, 140, 1.6],
+          ].map(([cx, cy, r], i) => (
+            <circle key={`s6-${i}`} cx={cx} cy={cy} r={r} fill="#FEF08A" opacity="0.85" />
           ))}
 
-          {/* Sunken Pirate Galleon & Treasure in Central Abyss (x=480, y=240) */}
-          <g transform="translate(450, 225) scale(1.05)" filter="url(#softShadow)">
-            <path d="M 0,20 C 16,30 45,30 62,16 L 56,4 L 5,4 Z" fill="#451A03" stroke="#1E1B4B" strokeWidth="2" />
-            <line x1="30" y1="4" x2="30" y2="-18" stroke="#78350F" strokeWidth="3.5" strokeLinecap="round" />
-            <line x1="18" y1="-10" x2="42" y2="-8" stroke="#78350F" strokeWidth="2" />
-            <text x="-8" y="26" fontSize="18" fill="#CBD5E1">⚓</text>
-            <text x="42" y="22" fontSize="16">💎</text>
+          {/* Luminous Ocean Horizon & Shimmering Waves */}
+          <rect x="0" y="160" width="1000" height="460" fill="#0B1338" opacity="0.52" />
+          <path d="M 40,565 Q 160,548 280,565 T 540,565 T 820,565 T 965,565" fill="none" stroke="#38BDF8" strokeWidth="2.5" opacity="0.38" />
+
+          {/* ISLAND 1: West Luminous Coral Island */}
+          <ellipse cx="190" cy="408" rx="145" ry="128" fill="#1E1B4B" opacity="0.65" />
+          <ellipse cx="190" cy="402" rx="138" ry="122" fill="#312E81" stroke="#38BDF8" strokeWidth="3.5" filter="url(#strongShadow)" />
+          <ellipse cx="190" cy="390" rx="116" ry="98" fill="#4338CA" opacity="0.92" />
+
+          {/* ISLAND 2: Center Elevated Waterfall Island */}
+          <ellipse cx="495" cy="308" rx="145" ry="118" fill="#1E1B4B" opacity="0.65" />
+          <ellipse cx="495" cy="300" rx="138" ry="112" fill="#3730A3" stroke="#A855F7" strokeWidth="3.5" filter="url(#strongShadow)" />
+          <ellipse cx="495" cy="290" rx="116" ry="92" fill="#4F46E5" opacity="0.92" />
+
+          {/* Glowing Soundwave Waterfall cascading from Center Island */}
+          <g opacity="0.9">
+            <path d="M 476,408 L 468,495" stroke="#38BDF8" strokeWidth="8" strokeLinecap="round" />
+            <path d="M 495,410 L 495,505" stroke="#BAE6FD" strokeWidth="10" strokeLinecap="round" />
+            <path d="M 514,408 L 522,495" stroke="#38BDF8" strokeWidth="8" strokeLinecap="round" />
+            <ellipse cx="495" cy="508" rx="42" ry="11" fill="#38BDF8" opacity="0.45" />
           </g>
 
-          {/* Atlantis Columns in Upper Meadow (x=360, y=235) */}
-          <g transform="translate(345, 225) scale(0.95)" filter="url(#softShadow)">
-            <rect x="0" y="0" width="12" height="40" rx="2" fill="#E2E8F0" stroke="#0891B2" strokeWidth="1.5" transform="rotate(18)" />
-            <rect x="30" y="-6" width="13" height="48" rx="2.5" fill="#F8FAFC" stroke="#0891B2" strokeWidth="2" />
-            <rect x="25" y="-12" width="24" height="7" rx="1.5" fill="#E2E8F0" stroke="#0891B2" strokeWidth="1.5" />
-            <text x="22" y="-15" fontSize="15">🏛️</text>
+          {/* ISLAND 3: East Crown Lighthouse Island */}
+          <ellipse cx="805" cy="268" rx="145" ry="126" fill="#1E1B4B" opacity="0.65" />
+          <ellipse cx="805" cy="260" rx="138" ry="120" fill="#312E81" stroke="#F472B6" strokeWidth="3.5" filter="url(#strongShadow)" />
+          <ellipse cx="805" cy="250" rx="116" ry="96" fill="#4338CA" opacity="0.92" />
+
+          {/* TWIN LUMINOUS RAINBOW MUSICAL ARCH BRIDGES */}
+          <g filter="url(#softShadow)">
+            {/* Bridge 1: West -> Center */}
+            <path d="M 272,288 Q 345,175 422,222" fill="none" stroke="#F472B6" strokeWidth="18" strokeLinecap="round" opacity="0.85" />
+            <path d="M 272,288 Q 345,183 422,222" fill="none" stroke="#FDE047" strokeWidth="9" strokeLinecap="round" />
+            <path d="M 272,288 Q 345,188 422,222" fill="none" stroke="#38BDF8" strokeWidth="4" strokeLinecap="round" />
+
+            {/* Bridge 2: Center -> East */}
+            <path d="M 572,358 Q 648,255 722,332" fill="none" stroke="#38BDF8" strokeWidth="18" strokeLinecap="round" opacity="0.85" />
+            <path d="M 572,358 Q 648,263 722,332" fill="none" stroke="#FDE047" strokeWidth="9" strokeLinecap="round" />
+            <path d="M 572,358 Q 648,268 722,332" fill="none" stroke="#F472B6" strokeWidth="4" strokeLinecap="round" />
           </g>
 
-          {/* Bioluminescent Jellyfish in East Meadow (x=590, y=240) */}
-          <g transform="translate(575, 230) scale(1.05)" filter="url(#softShadow)">
-            <ellipse cx="14" cy="10" rx="15" ry="9" fill="#C084FC" opacity="0.9" stroke="#E9D5FF" strokeWidth="1.5" className="animate-pulse" />
-            <path d="M 5,10 Q 3,22 5,30" stroke="#E9D5FF" strokeWidth="1.5" fill="none" />
-            <path d="M 11,12 Q 13,24 9,32" stroke="#F472B6" strokeWidth="1.5" fill="none" />
-            <path d="M 18,12 Q 16,23 19,32" stroke="#E9D5FF" strokeWidth="1.5" fill="none" />
-            <text x="20" y="16" fontSize="15">🪼</text>
+          {/* Glowing Lighthouse Beam on East Island */}
+          <g transform="translate(808, 128)" filter="url(#softShadow)">
+            <polygon points="-10,36 -6,-14 6,-14 10,36" fill="#F8FAFC" stroke="#EC4899" strokeWidth="2" />
+            <rect x="-8" y="0" width="16" height="9" fill="#EC4899" />
+            <rect x="-7" y="-24" width="14" height="11" fill="#FDE047" />
+            <polygon points="-11,-24 0,-36 11,-24" fill="#EC4899" />
+            <polygon points="9,-19 72,-40 72,0" fill="#FEF08A" opacity="0.28" />
           </g>
+
+          {/* Floating Musical Motifs */}
+          <text x="342" y="180" fontSize="22" fill="#FDE047">♪</text>
+          <text x="646" y="275" fontSize="22" fill="#7DD3FC">♫</text>
+          <text x="655" y="488" fontSize="28">🐬</text>
         </g>
       )}
 
       {/* ============================================================== */}
-      {/* 4. AGE 7: THUNDER PEAK & ROYAL CLIFF APEX (7歲 高山懸崖峭壁與雷霆雪峰) */}
+      {/* 4. AGE 7 (SYMPHONY PARK): AURORA MOUNTAIN & ROYAL PALACE       */}
       {/* ============================================================== */}
       {sceneryType === 'cliff_apex' && (
-        <g id="scenery-cliff-apex">
-          {/* Cosmic Aurora Waves in High Sky */}
-          <path d="M 0,60 Q 300,10 600,50 T 1000,25 L 1000,0 L 0,0 Z" fill="url(#auroraGrad)" opacity="0.4" />
+        <g id="scenery-symphony-mountain">
+          {/* Cosmic Aurora Waves in Starry Sky */}
+          <path d="M 0,110 Q 260,15 520,85 T 1000,45 L 1000,0 L 0,0 Z" fill="url(#auroraGrad)" opacity="0.52" />
 
-          {/* Towering Snowy Peak Apex in Far Background */}
-          <polygon points="430,210 500,45 570,210" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
-          <polygon points="485,78 500,45 515,78" fill="#FFFFFF" />
+          {/* Twinkling Constellations */}
+          {[
+            [75, 45, 2], [185, 88, 1.8], [295, 42, 2.5], [410, 65, 1.5], [605, 48, 2.2],
+            [725, 78, 1.8], [845, 38, 2.4], [930, 82, 1.6], [115, 165, 1.8], [895, 155, 2],
+          ].map(([cx, cy, r], i) => (
+            <circle key={`s7-${i}`} cx={cx} cy={cy} r={r} fill="#FEF08A" opacity="0.88" />
+          ))}
 
-          {/* Waterfall in Central Ravine (x=495, y=210) */}
-          <g transform="translate(490, 215) scale(1.05)">
-            <path d="M 7,0 L 4,60 L 13,60 L 10,0 Z" fill="#67E8F9" opacity="0.85" />
-            <path d="M 8,0 L 8,60" stroke="#FFFFFF" strokeWidth="1.5" strokeDasharray="5 3" opacity="0.95" />
-            <ellipse cx="8" cy="62" rx="12" ry="5" fill="#38BDF8" opacity="0.8" />
-            <text x="14" y="55" fontSize="12">💨</text>
+          {/* Summit Golden Spotlight Beams */}
+          <polygon points="500,100 390,0 610,0" fill="#FDE047" opacity="0.16" />
+
+          {/* Majestic Layered Aurora Mountain */}
+          <polygon points="35,585 260,210 500,72 745,215 965,585" fill="#2E1065" stroke="#A855F7" strokeWidth="3" filter="url(#strongShadow)" />
+          <polygon points="105,585 310,245 500,98 690,245 895,585" fill="#4C1D95" opacity="0.88" />
+          <polygon points="210,585 370,295 500,130 630,295 790,585" fill="#6D28D9" opacity="0.65" />
+
+          {/* Crystalline Snow / Starlight Peak Cap */}
+          <polygon points="500,72 418,175 462,158 500,185 538,158 582,175" fill="#E9D5FF" opacity="0.92" />
+
+          {/* Luminous Royal Symphony Palace at Summit (x=500, y=58) */}
+          <g transform="translate(500, 62)" filter="url(#strongShadow)">
+            <rect x="-42" y="0" width="84" height="28" rx="4" fill="#FDE68A" stroke="#D97706" strokeWidth="2" />
+            <polygon points="-48,0 0,-30 48,0" fill="#F59E0B" stroke="#FEF08A" strokeWidth="2" />
+            <rect x="-54" y="-12" width="14" height="40" rx="2" fill="#FFFBF2" stroke="#D97706" strokeWidth="1.5" />
+            <rect x="40" y="-12" width="14" height="40" rx="2" fill="#FFFBF2" stroke="#D97706" strokeWidth="1.5" />
+            <polygon points="-56,-12 -47,-26 -38,-12" fill="#F59E0B" />
+            <polygon points="38,-12 47,-26 56,-12" fill="#F59E0B" />
+            <text x="0" y="20" textAnchor="middle" fontSize="15" fontWeight="900" fill="#0E132B">🎼</text>
           </g>
 
-          {/* Thunder Storm Cloud in West Central Meadow (x=360, y=230) */}
-          <g transform="translate(345, 220) scale(1.05)" filter="url(#softShadow)">
-            <ellipse cx="20" cy="12" rx="24" ry="12" fill="#1E293B" />
-            <circle cx="12" cy="7" r="10" fill="#334155" />
-            <circle cx="28" cy="5" r="12" fill="#1E293B" />
-            <polygon points="20,14 15,24 22,24 17,35 28,21 22,21" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" className="animate-pulse" />
-            <text x="30" y="16" fontSize="15">⚡</text>
+          {/* Sea of Clouds at Mountain Base */}
+          <g opacity="0.9">
+            <ellipse cx="115" cy="575" rx="135" ry="38" fill="#F8FAFC" />
+            <ellipse cx="345" cy="585" rx="155" ry="40" fill="#F8FAFC" />
+            <ellipse cx="625" cy="582" rx="165" ry="40" fill="#F8FAFC" />
+            <ellipse cx="885" cy="572" rx="145" ry="38" fill="#F8FAFC" />
           </g>
 
-          {/* Iron Chain Bridge in East Central Chasm (x=590, y=235) */}
-          <g transform="translate(575, 230) scale(0.95)" filter="url(#softShadow)">
-            <path d="M 0,0 Q 32,10 64,0" stroke="#CBD5E1" strokeWidth="3.5" fill="none" strokeDasharray="6 2.5" />
-            <path d="M 0,8 Q 32,18 64,8" stroke="#94A3B8" strokeWidth="3.5" fill="none" strokeDasharray="6 2.5" />
-            {[8, 20, 32, 44, 56].map((px) => (
-              <line key={`plank-${px}`} x1={px} y1={2} x2={px} y2={10} stroke="#78350F" strokeWidth="2.5" strokeLinecap="round" />
-            ))}
-            <text x="22" y="24" fontSize="14">🌉</text>
-          </g>
-
-          {/* Golden Eagle Soaring High in Sky */}
-          <g transform="translate(360, 35) scale(1.1)">
-            <text x="0" y="0" fontSize="24" className="animate-pulse">🦅</text>
-          </g>
+          {/* Lightning Crystal Spires & Cosmic Details */}
+          <text x="152" y="290" fontSize="26">⚡</text>
+          <text x="810" y="268" fontSize="26">🌠</text>
+          <text x="588" y="292" fontSize="24">🦅</text>
         </g>
       )}
     </g>

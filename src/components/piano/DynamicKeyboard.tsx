@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { generatePianoKeys } from '../../utils/musicMath';
 import { TargetNote } from '../../types/piano';
 import { pianoSynth } from '../../audio/pianoSynthesizer';
@@ -66,26 +66,45 @@ export const DynamicKeyboard: React.FC<DynamicKeyboardProps> = ({
   const whiteKeys = useMemo(() => keys.filter((k) => !k.isBlack), [keys]);
   const blackKeys = useMemo(() => keys.filter((k) => k.isBlack), [keys]);
 
-  const handleKeyTrigger = useCallback(
+  const activePointerKeysRef = useRef<Set<number>>(new Set());
+
+  const handleKeyDown = useCallback(
     (midiNote: number) => {
-      // Play zero-latency acoustic piano sound
-      pianoSynth.playNote(midiNote, 0.8, 1.2);
+      activePointerKeysRef.current.add(midiNote);
+      // Play zero-latency real sampled grand piano noteOn (with fallback to playNote)
+      const synth = pianoSynth as typeof pianoSynth & {
+        noteOn?: (midi: number, velocity?: number) => void;
+      };
+      if (typeof synth.noteOn === 'function') {
+        synth.noteOn(midiNote, 0.85);
+      } else {
+        pianoSynth.playNote(midiNote, 0.85, 1.2);
+      }
       // Notify lesson controller
       onKeyPress?.(midiNote);
     },
     [onKeyPress]
   );
 
+  const handleKeyUp = useCallback((midiNote: number) => {
+    if (!activePointerKeysRef.current.has(midiNote)) return;
+    activePointerKeysRef.current.delete(midiNote);
+    const synth = pianoSynth as typeof pianoSynth & {
+      noteOff?: (midi: number) => void;
+    };
+    synth.noteOff?.(midiNote);
+  }, []);
+
   const isLeftHandTarget = currentTargetNote?.hand === 'left';
 
   return (
-    <div className={`relative w-full select-none pt-12 sm:pt-14 ${className}`}>
-      {/* Keyboard Bed Container - Tablet & Laptop Optimized Proportions */}
-      <div className="relative w-full h-[150px] sm:h-[165px] md:h-[190px] max-h-[200px] bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-2 md:p-2.5 shadow-2xl border-3 border-amber-300/40 flex justify-center overflow-visible">
+    <div className={`relative w-full select-none pt-7 sm:pt-8 xl:pt-10 ${className}`}>
+      {/* Keyboard Bed Container - Enlarged Playable Proportions for Option B (iPad & Mobile) */}
+      <div className="relative w-full h-[165px] sm:h-[180px] md:h-[200px] xl:h-[225px] bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-2 md:p-2.5 shadow-2xl border-2 border-[#e6c27a]/60 flex justify-center overflow-visible">
         {/* Felt Red Rail at top of keys (z-20) */}
-        <div className="absolute top-2.5 left-2.5 right-2.5 h-3.5 bg-gradient-to-r from-red-800 via-rose-600 to-red-800 rounded-t-2xl z-20 shadow-inner flex items-center justify-between px-3">
+        <div className="absolute top-2.5 left-2.5 right-2.5 h-3.5 bg-gradient-to-r from-[#7f1030] via-[#b91c47] to-[#7f1030] rounded-t-2xl z-20 shadow-inner flex items-center justify-between px-3">
           <span className="text-[10px] text-red-200/90 font-black tracking-widest uppercase">
-            KaiQuest Acoustic Piano
+            Kai Piano Acoustic Concert Piano
           </span>
           <span className="text-[10px] text-amber-300 font-mono font-bold">
             {currentTargetNote ? `${isLeftHandTarget ? '🖐️ 左手' : '✋ 右手'} · ${currentTargetNote.noteName}` : '鍵盤就緒'}
@@ -110,8 +129,11 @@ export const DynamicKeyboard: React.FC<DynamicKeyboardProps> = ({
                 type="button"
                 onPointerDown={(e) => {
                   e.preventDefault();
-                  handleKeyTrigger(key.midiNote);
+                  handleKeyDown(key.midiNote);
                 }}
+                onPointerUp={() => handleKeyUp(key.midiNote)}
+                onPointerLeave={() => handleKeyUp(key.midiNote)}
+                onPointerCancel={() => handleKeyUp(key.midiNote)}
                 className={`relative flex-1 h-full mx-[1.5px] md:mx-[2.5px] rounded-b-2xl border border-slate-300/90 transition-all duration-75 flex flex-col justify-end items-center pb-2.5 active:scale-[0.98] ${
                   isLivePressed
                     ? 'bg-gradient-to-b from-emerald-100 to-emerald-300 ring-4 ring-emerald-500 translate-y-1.5 shadow-inner'
@@ -241,8 +263,11 @@ export const DynamicKeyboard: React.FC<DynamicKeyboardProps> = ({
               type="button"
               onPointerDown={(e) => {
                 e.preventDefault();
-                handleKeyTrigger(key.midiNote);
+                handleKeyDown(key.midiNote);
               }}
+              onPointerUp={() => handleKeyUp(key.midiNote)}
+              onPointerLeave={() => handleKeyUp(key.midiNote)}
+              onPointerCancel={() => handleKeyUp(key.midiNote)}
               style={{
                 left: `${leftPercent}%`,
                 width: `${keyWidthPercent}%`,

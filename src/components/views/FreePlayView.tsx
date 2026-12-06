@@ -115,180 +115,153 @@ export const FreePlayView: React.FC<FreePlayViewProps> = ({
   }, [isMetronome, bpm]);
 
   return (
-    <div className={`w-full max-w-6xl mx-auto p-4 md:p-6 select-none flex flex-col justify-between gap-5 h-full ${className}`}>
-      {/* Header Deck - Bright & Cheerful */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white border-3 border-amber-300 rounded-3xl p-6 shadow-sm">
-        <div className="text-left">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-black uppercase tracking-wider text-emerald-600 font-mono">
-              Free Play & Scale Tuner
-            </span>
-            <span className="text-slate-400">·</span>
-            <span className="text-sm font-black text-amber-800">
-              即時音階辨識與自由探索
-            </span>
+    <div className={`velvet-proscenium min-h-[calc(100vh-44px)] md:h-screen w-full px-2.5 pb-20 pt-2 md:px-4 md:pb-3 select-none flex flex-col md:overflow-hidden ${className}`}>
+      <div className="mx-auto w-full max-w-[1380px] flex-1 min-h-0 flex flex-col justify-between gap-2.5">
+        {/* Option B: Slim 48px Royal Theatre Top Bar (Replaces bulky header deck!) */}
+        <div className="concert-ribbon flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full overflow-hidden border border-[#e6c27a] bg-[#171e42] shrink-0">
+              <img
+                src="/images/kai/kai_play.png"
+                alt="Kai"
+                className="w-full h-full object-cover object-top"
+                draggable={false}
+              />
+            </div>
+            <h2 className="font-display text-sm sm:text-base font-extrabold text-[#e6c27a] truncate">
+              自由彈奏與音階調音
+            </h2>
+            {detectedNote && (
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono font-black text-xs">
+                🎵 {detectedNote}
+              </span>
+            )}
           </div>
-          <h2 className="text-2xl md:text-3xl font-black text-amber-950 mt-1">
-            自由彈奏與音階辨識遊樂場
-          </h2>
-          <p className="text-base text-slate-700 mt-1 font-bold">
-            在鋼琴上彈下任何琴鍵或音階，App 會即時辨認音高、唱名並點亮音階階梯！
-          </p>
-        </div>
 
-        {/* Action buttons */}
-        <div className="flex items-center gap-3 flex-wrap shrink-0">
-          <button
-            onClick={() => setShowScaleModal(true)}
-            className="px-5 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-base font-black rounded-2xl shadow-md transition flex items-center gap-2 active:scale-95"
-          >
-            <span>🎵</span>
-            <span>開啟音階闖關診斷室</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            {inputMode === 'microphone' && !isMicRunning && (
+              <button
+                onClick={handleActivateMic}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl shadow-sm transition active:scale-95 whitespace-nowrap"
+                title={micError || '點擊啟動麥克風聽琴'}
+              >
+                🎙️ 開啟聽琴
+              </button>
+            )}
 
-          {/* Metronome Control */}
-          <div className="flex items-center gap-3 bg-amber-100/80 px-4 py-2 rounded-2xl border-2 border-amber-300">
             <button
-              onClick={() => setIsMetronome(!isMetronome)}
-              className={`px-3 py-1.5 rounded-xl text-sm font-black transition ${
-                isMetronome ? 'bg-emerald-500 text-white shadow-sm' : 'bg-white text-slate-700 border border-amber-200'
-              }`}
+              onClick={() => setShowScaleModal(true)}
+              className="px-3 py-1.5 bg-[#171e42] hover:bg-[#1d2452] text-[#fde68a] border border-[#e6c27a]/55 text-xs font-black rounded-xl shadow-xs transition flex items-center gap-1.5 active:scale-95"
             >
-              ⏱️ {isMetronome ? '節拍器開' : '節拍器關'}
+              <span>🎵</span>
+              <span>音階診斷室</span>
             </button>
-            <div className="flex items-center gap-2 text-sm font-mono font-black text-amber-950">
-              <span>{bpm} BPM</span>
+
+            {/* Compact Metronome Control */}
+            <div className="flex items-center gap-2 bg-[#0e132b]/80 px-2.5 py-1 rounded-xl border border-[#e6c27a]/40">
+              <button
+                onClick={() => setIsMetronome(!isMetronome)}
+                className={`px-2 py-0.5 rounded-lg text-xs font-black transition ${
+                  isMetronome ? 'bg-emerald-500 text-white' : 'bg-white/10 text-[#fffbf2]/85 hover:bg-white/20'
+                }`}
+              >
+                ⏱️ {isMetronome ? '開' : '關'}
+              </button>
+              <span className="text-xs font-mono font-black text-[#fde68a]">{bpm}</span>
               <input
                 type="range"
                 min="50"
                 max="140"
                 value={bpm}
                 onChange={(e) => setBpm(Number(e.target.value))}
-                className="w-20 accent-blue-600 cursor-pointer"
+                className="w-16 accent-amber-400 cursor-pointer"
               />
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Microphone prompt banner if mic not running */}
-      {inputMode === 'microphone' && !isMicRunning && (
-        <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border-3 border-emerald-400 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-md">
-          <div className="flex items-center gap-3 text-left">
-            <span className="text-3xl">🎙️</span>
-            <div>
-              <span className="text-base font-black text-emerald-950 block">麥克風聽琴辨識尚未啟動</span>
-              <span className="text-sm text-emerald-800 font-bold block">
-                {micError
-                  ? micError
-                  : '點擊右方按鈕開啟麥克風。若瀏覽器沒有跳出允許提示，請點擊網址列左側 🔒 鎖頭圖示手動改為「允許」！'}
-              </span>
-            </div>
+        {/* Compact C Major Scale Step Ladder */}
+        <div className="ivory-card rounded-2xl p-2.5 md:p-3 flex flex-col gap-1.5 shrink-0">
+          <div className="flex items-center justify-between text-xs font-black text-amber-950 px-1">
+            <span>🎹 C 大調音階即時發光階梯 (點擊或彈奏驗證)</span>
+            <span className="text-amber-800 hidden sm:inline">
+              {detectedNote ? `✨ Kai：你彈了 ${detectedNote}！音色真清脆！` : '✨ 彈彈看中央 C 或任意旋律吧！'}
+            </span>
           </div>
-          <button
-            onClick={handleActivateMic}
-            className="px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-base font-black rounded-2xl shadow-lg transition flex items-center gap-2 animate-pulse whitespace-nowrap active:scale-95"
-          >
-            <span>🎙️</span>
-            <span>點擊啟動麥克風聽琴</span>
-          </button>
+
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            {SCALE_NOTES.map((s) => {
+              const isTargetActive = liveMidi === s.midi || (liveMidi !== undefined && liveMidi % 12 === s.midi % 12);
+              return (
+                <div
+                  key={s.name}
+                  onClick={() => {
+                    pianoSynth.playNote(s.midi, 0.8, 0.6);
+                    setLiveMidi(s.midi);
+                    setTimeout(() => setLiveMidi(undefined), 250);
+                  }}
+                  className={`py-2 px-1.5 rounded-xl border-2 flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95 shadow-xs ${
+                    isTargetActive
+                      ? 'bg-gradient-to-t from-emerald-500 to-teal-400 border-white text-white scale-105 shadow-lg ring-3 ring-emerald-300'
+                      : 'bg-gradient-to-b from-[#fffdf8] to-[#faf3e0] hover:brightness-98 border-[#e6c27a] text-[#1e1b3a] shadow-[0_3px_0_#d8b468]'
+                  }`}
+                >
+                  <span className="text-sm md:text-base font-black leading-tight">{s.solfege}</span>
+                  <span className="text-[11px] font-mono font-bold opacity-80">{s.name} · {s.num}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      )}
 
-      {/* Live C Major Scale Step Ladder - Bright & Big */}
-      <div className="bg-white border-3 border-amber-300 rounded-3xl p-5 flex flex-col gap-3 shadow-md">
-        <div className="flex items-center justify-between text-sm md:text-base">
-          <span className="font-black text-amber-950 flex items-center gap-2">
-            <span className="text-xl">🎹</span>
-            <span>C 大調音階即時辨識階梯 (Do Re Mi Fa Sol La Ti Do)</span>
-          </span>
-          <span className="text-amber-800 text-xs md:text-sm font-bold">彈奏鋼琴即時發光驗證</span>
+        {/* Compact Pitch Monitor + Recent Note History Side-by-Side Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 shrink-0 items-center">
+          <div className="lg:col-span-2">
+            <PitchMonitorBar
+              currentDetectedNoteName={detectedNote}
+              centsOff={liveCents}
+              frequencyHz={liveFreq}
+              rmsLevel={liveRms}
+              isStable={true}
+              isListening={inputMode === 'microphone' ? isMicRunning : true}
+              onActivateMic={inputMode === 'microphone' ? handleActivateMic : undefined}
+              noiseThreshold={noiseThreshold}
+              isAboveThreshold={isAboveThreshold}
+            />
+          </div>
+
+          <div className="ivory-card flex items-center gap-2 rounded-2xl px-3.5 py-2.5 overflow-x-auto shadow-sm">
+            <span className="text-xs font-black text-amber-950 shrink-0">最近彈奏:</span>
+            {noteHistory.length > 0 ? (
+              noteHistory.slice(0, 6).map((n, idx) => (
+                <span
+                  key={`${n}-${idx}`}
+                  className={`px-2.5 py-0.5 rounded-lg font-mono font-black text-xs shrink-0 ${
+                    idx === 0
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white'
+                      : 'bg-amber-100 text-amber-900 border border-amber-200'
+                  }`}
+                >
+                  {n}
+                </span>
+              ))
+            ) : (
+              <span className="text-xs text-slate-400 italic">尚無彈奏紀錄</span>
+            )}
+          </div>
         </div>
 
-        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
-          {SCALE_NOTES.map((s) => {
-            const isTargetActive = liveMidi === s.midi || (liveMidi !== undefined && liveMidi % 12 === s.midi % 12);
-            return (
-              <div
-                key={s.name}
-                onClick={() => {
-                  pianoSynth.playNote(s.midi, 0.8, 0.6);
-                  setLiveMidi(s.midi);
-                  setTimeout(() => setLiveMidi(undefined), 250);
-                }}
-                className={`py-3 px-2 rounded-2xl border-2 flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95 shadow-sm ${
-                  isTargetActive
-                    ? 'bg-gradient-to-t from-emerald-500 to-teal-400 border-white text-white scale-105 shadow-lg ring-3 ring-emerald-300'
-                    : 'bg-amber-50 hover:bg-amber-100/80 border-amber-200 text-slate-800'
-                }`}
-              >
-                <span className="text-base font-black">{s.solfege}</span>
-                <span className="text-xs font-mono font-bold opacity-80">{s.name}</span>
-                <span className="text-xs font-black text-blue-700">簡譜 {s.num}</span>
-              </div>
-            );
-          })}
+        {/* Enlarged Full-Width Interactive Piano Keyboard (Front & Center!) */}
+        <div className="w-full mt-auto shrink-0">
+          <DynamicKeyboard
+            liveActiveMidiNote={liveMidi}
+            showFingerNumbers={false}
+            onKeyPress={(m) => {
+              setLiveMidi(m);
+              setTimeout(() => setLiveMidi(undefined), 200);
+            }}
+          />
         </div>
-      </div>
-
-      {/* Mascot Cheer & Note Roll */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-        <KaiCharacter
-          mood="listening"
-          speechText={
-            detectedNote
-              ? `你彈了 ${detectedNote}！音色真清脆悅耳！`
-              : '彈彈看中央 C 或是你喜歡的旋律吧！'
-          }
-          speechEn="Explore Any Melody!"
-          size="md"
-        />
-
-        {/* Note History Roll */}
-        <div className="flex items-center gap-3 bg-white border-2 border-amber-300 rounded-3xl px-5 py-3 max-w-md overflow-x-auto shadow-sm">
-          <span className="text-sm font-black text-amber-950 shrink-0">最近彈奏:</span>
-          {noteHistory.length > 0 ? (
-            noteHistory.map((n, idx) => (
-              <span
-                key={`${n}-${idx}`}
-                className={`px-3 py-1 rounded-xl font-mono font-black text-sm shadow-xs ${
-                  idx === 0
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white scale-105'
-                    : 'bg-amber-100 text-amber-900 border border-amber-200'
-                }`}
-              >
-                {n}
-              </span>
-            ))
-          ) : (
-            <span className="text-sm text-slate-400 italic">尚無彈奏紀錄</span>
-          )}
-        </div>
-      </div>
-
-      {/* Real-time Pitch Monitor */}
-      <PitchMonitorBar
-        currentDetectedNoteName={detectedNote}
-        centsOff={liveCents}
-        frequencyHz={liveFreq}
-        rmsLevel={liveRms}
-        isStable={true}
-        isListening={inputMode === 'microphone' ? isMicRunning : true}
-        onActivateMic={inputMode === 'microphone' ? handleActivateMic : undefined}
-        noiseThreshold={noiseThreshold}
-        isAboveThreshold={isAboveThreshold}
-      />
-
-      {/* Interactive Full Piano Keyboard */}
-      <div className="w-full">
-        <DynamicKeyboard
-          liveActiveMidiNote={liveMidi}
-          showFingerNumbers={false}
-          onKeyPress={(m) => {
-            setLiveMidi(m);
-            setTimeout(() => setLiveMidi(undefined), 200);
-          }}
-        />
       </div>
 
       {/* Scale Recognition Modal */}

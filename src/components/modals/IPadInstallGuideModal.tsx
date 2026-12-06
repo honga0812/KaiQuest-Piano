@@ -269,7 +269,7 @@ export const IPadInstallGuideModal: React.FC<IPadInstallGuideModalProps> = ({
             <div className="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-center gap-3">
               <span className="text-3xl">🎉</span>
               <p className="text-sm text-emerald-950 font-medium">
-                完成後，iPad 桌面上就會出現專屬的 <strong>KaiQuest 鋼琴圖示</strong>，橫向擺放即可享受 100% 無網址列、無干擾全螢幕練琴，支援麥克風即時辨音與 USB 電鋼琴直連！
+                完成後，iPad 桌面上就會出現專屬的 <strong>Kai Piano 鋼琴圖示</strong>，橫向擺放即可享受 100% 無網址列、無干擾全螢幕練琴，支援麥克風即時辨音與 USB 電鋼琴直連！
               </p>
             </div>
           </div>
@@ -379,7 +379,7 @@ export const IPadInstallGuideModal: React.FC<IPadInstallGuideModalProps> = ({
               <span className="text-amber-800 font-bold">// 使用 Capacitor 打包為 Xcode 原生 iOS 專案：</span>
               <div className="bg-white p-3 rounded-xl border border-slate-200 text-emerald-700 flex flex-col gap-1 font-bold">
                 <span>npm install @capacitor/core @capacitor/cli @capacitor/ios</span>
-                <span>npx cap init "KaiQuest" "com.kaiquest.piano"</span>
+                <span>npx cap init "Kai Piano" "com.kaiquest.piano"</span>
                 <span>npm run build</span>
                 <span>npx cap add ios</span>
                 <span>npx cap open ios  # 自動在 Mac 上開啟 Xcode 進行編譯與簽名</span>

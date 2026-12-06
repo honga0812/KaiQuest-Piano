@@ -195,7 +195,7 @@ export const WeeklyLearningPlan: React.FC<WeeklyLearningPlanProps> = ({
 
   return (
     <section
-      className={`bg-gradient-to-br from-amber-50/90 via-white to-sky-50/90 border-3 border-amber-300 rounded-3xl p-5 md:p-7 shadow-lg flex flex-col gap-5 text-left text-slate-800 relative overflow-hidden select-none ${className}`}
+      className={`bg-gradient-to-br from-amber-50/90 via-white to-sky-50/90 border-3 border-[#e6c27a] rounded-3xl p-5 md:p-7 shadow-lg flex flex-col gap-5 text-left text-slate-800 relative overflow-hidden select-none ${className}`}
       aria-label="本週學習計畫"
     >
       {/* Decorative musical backdrop flare */}
@@ -212,7 +212,7 @@ export const WeeklyLearningPlan: React.FC<WeeklyLearningPlanProps> = ({
               <span className="text-xs font-black uppercase tracking-wider text-amber-700 font-mono">
                 Smart Weekly Practice Roadmap
               </span>
-              <span className="bg-amber-100 text-amber-900 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-amber-300">
+              <span className="bg-amber-100 text-amber-900 text-[11px] font-black px-2.5 py-0.5 rounded-full border border-[#e6c27a]">
                 本週推薦
               </span>
               <span className="text-xs text-slate-500 font-bold">
@@ -260,7 +260,7 @@ export const WeeklyLearningPlan: React.FC<WeeklyLearningPlanProps> = ({
           {/* Expand/Collapse Button */}
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="w-9 h-9 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 flex items-center justify-center font-black text-sm transition active:scale-95 border border-amber-300 shrink-0"
+            className="w-9 h-9 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 flex items-center justify-center font-black text-sm transition active:scale-95 border border-[#e6c27a] shrink-0"
             title={isExpanded ? '收起學習計畫' : '展開學習計畫'}
           >
             {isExpanded ? '▲' : '▼'}
@@ -360,7 +360,7 @@ export const WeeklyLearningPlan: React.FC<WeeklyLearningPlanProps> = ({
                       className={`text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
                         m.isCompleted
                           ? 'bg-emerald-200 text-emerald-950 font-bold'
-                          : 'bg-amber-100 text-amber-900 border border-amber-300'
+                          : 'bg-amber-100 text-amber-900 border border-[#e6c27a]'
                       }`}
                     >
                       {m.badgeLabel}
@@ -414,7 +414,7 @@ export const WeeklyLearningPlan: React.FC<WeeklyLearningPlanProps> = ({
                       className={`px-3 py-1.5 rounded-xl text-xs font-black transition active:scale-95 shadow-2xs ${
                         m.isCompleted
                           ? 'bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white'
+                          : 'bg-gradient-to-r from-[#fcd34d] to-[#d97706] hover:brightness-105 text-[#0e132b]'
                       }`}
                     >
                       {m.isCompleted ? '再次練習 ➔' : m.actionLabel}
@@ -426,7 +426,7 @@ export const WeeklyLearningPlan: React.FC<WeeklyLearningPlanProps> = ({
           </div>
 
           {/* Bottom Reinforcement & Confidence Tip */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-amber-100/60 border border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 font-bold">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-amber-100/60 border border-[#e6c27a] rounded-2xl p-3.5 text-xs text-amber-950 font-bold">
             <div className="flex items-center gap-2.5 text-left">
               <span className="text-xl shrink-0">💡</span>
               <div>
@@ -447,7 +447,7 @@ export const WeeklyLearningPlan: React.FC<WeeklyLearningPlanProps> = ({
                   pianoSynth.playCorrectHitSound();
                   onSelectLesson(previousLesson);
                 }}
-                className="shrink-0 px-3.5 py-1.5 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 rounded-xl font-black text-xs transition active:scale-95 shadow-2xs"
+                className="shrink-0 px-3.5 py-1.5 bg-white hover:bg-amber-50 text-amber-900 border border-[#e6c27a] rounded-xl font-black text-xs transition active:scale-95 shadow-2xs"
               >
                 複習上週《{previousLesson.songName}》➔
               </button>

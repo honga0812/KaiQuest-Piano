@@ -75,6 +75,7 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
   const [speedMultiplier, setSpeedMultiplier] = useState<number>(1.0);
   const [activeInputMode, setActiveInputMode] = useState<InputMode | 'keyboard'>(initialInputMode);
   const [isMetronomeEnabled, setIsMetronomeEnabled] = useState<boolean>(true);
+  const [isTrackSheetOpen, setIsTrackSheetOpen] = useState<boolean>(false);
 
   // Game Engine State
   const [gameState, setGameState] = useState<'IDLE' | 'COUNTDOWN' | 'PLAYING' | 'PAUSED' | 'FINISHED'>('IDLE');
@@ -151,6 +152,37 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
       }));
     },
     []
+  );
+
+  // Sync activeInputMode whenever global inputMode prop changes
+  useEffect(() => {
+    setActiveInputMode(initialInputMode);
+    if (initialInputMode === 'midi') {
+      midiAdapter.ensureStarted?.().catch(() => {
+        // ignore if unsupported or waiting for user gesture
+      });
+    }
+  }, [initialInputMode]);
+
+  const handleSelectInputMode = useCallback(
+    async (mode: InputMode | 'keyboard') => {
+      setActiveInputMode(mode);
+      if (mode === 'microphone' && !isMicRunning) {
+        try {
+          await micAdapter.start();
+          setIsMicRunning(true);
+        } catch {
+          // ignore
+        }
+      } else if (mode === 'midi') {
+        try {
+          await midiAdapter.ensureStarted();
+        } catch {
+          // ignore
+        }
+      }
+    },
+    [isMicRunning]
   );
 
   // Check microphone adapter status
@@ -774,21 +806,30 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
   const isFever = combo >= 10;
 
   return (
-    <div className={`w-full h-full flex flex-col bg-slate-950 text-slate-100 select-none overflow-hidden ${className}`}>
+    <div className={`w-full h-[calc(100vh-44px)] md:h-screen flex flex-col bg-[#0e132b] text-[#fffbf2] select-none overflow-hidden pb-16 md:pb-0 ${className}`}>
       {/* Top Header HUD */}
-      <header className="h-16 px-4 md:px-6 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between gap-4 shrink-0 z-20 backdrop-blur-md">
+      <header className="h-14 md:h-15 px-3 md:px-5 bg-[#0e132b]/95 border-b border-[#e6c27a]/40 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-20 backdrop-blur-md">
         {/* Left: Back & Track Name */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             onClick={onBackToMap}
-            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-semibold border border-slate-700 transition active:scale-95 whitespace-nowrap flex items-center gap-1.5"
+            className="px-2.5 py-1.5 rounded-xl bg-[#171e42] hover:bg-[#1d2452] text-[#e6c27a] text-xs md:text-sm font-semibold border border-[#e6c27a]/40 transition active:scale-95 whitespace-nowrap flex items-center gap-1"
             title="返回主選單"
           >
             <span>←</span>
             <span className="hidden sm:inline">返回</span>
           </button>
 
-          <div className="flex flex-col min-w-0">
+          {/* Mobile collapsible track drawer trigger */}
+          <button
+            type="button"
+            onClick={() => setIsTrackSheetOpen(true)}
+            className="md:hidden px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] text-xs font-black border border-[#fde68a] shadow-sm active:scale-95 truncate max-w-[165px]"
+          >
+            ⚡ {selectedTrack.title} ▾
+          </button>
+
+          <div className="hidden md:flex flex-col min-w-0">
             <div className="flex items-center gap-2 truncate">
               <span className="text-sm md:text-base font-black text-amber-300 truncate">
                 ⚡ {selectedTrack.title}
@@ -855,7 +896,7 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
           {/* Input Mode Selector */}
           <div className="hidden lg:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700 text-xs">
             <button
-              onClick={() => setActiveInputMode('keyboard')}
+              onClick={() => handleSelectInputMode('keyboard')}
               className={`px-2.5 py-1 rounded-lg font-medium transition ${
                 activeInputMode === 'keyboard'
                   ? 'bg-blue-600 text-white shadow-xs'
@@ -865,17 +906,7 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
               ⌨️ 鍵盤
             </button>
             <button
-              onClick={async () => {
-                setActiveInputMode('microphone');
-                if (!isMicRunning) {
-                  try {
-                    await micAdapter.start();
-                    setIsMicRunning(true);
-                  } catch {
-                    // ignore
-                  }
-                }
-              }}
+              onClick={() => handleSelectInputMode('microphone')}
               className={`px-2.5 py-1 rounded-lg font-medium transition ${
                 activeInputMode === 'microphone'
                   ? 'bg-emerald-600 text-white shadow-xs'
@@ -885,7 +916,7 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
               🎙️ 聽琴
             </button>
             <button
-              onClick={() => setActiveInputMode('midi')}
+              onClick={() => handleSelectInputMode('midi')}
               className={`px-2.5 py-1 rounded-lg font-medium transition ${
                 activeInputMode === 'midi'
                   ? 'bg-purple-600 text-white shadow-xs'
@@ -911,8 +942,8 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
 
       {/* Main View Area */}
       <div className="flex-1 flex flex-col md:flex-row relative min-h-0 overflow-hidden">
-        {/* Left Side: Track Selection & Settings Drawer */}
-        <aside className="w-full md:w-72 lg:w-80 bg-slate-900/60 border-r border-slate-800 p-3 sm:p-4 flex flex-col gap-3 shrink-0 overflow-y-auto z-10">
+        {/* Left Side: Track Selection & Settings Drawer (iPad/Desktop) */}
+        <aside className="hidden md:flex md:w-72 lg:w-80 bg-slate-900/60 border-r border-slate-800 p-3 sm:p-4 flex-col gap-3 shrink-0 overflow-y-auto z-10">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
               精選曲目清單
@@ -1132,49 +1163,57 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
 
           {/* Idle / Title Overlay Screen */}
           {gameState === 'IDLE' && (
-            <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-md z-30 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 p-1 flex items-center justify-center shadow-2xl mb-4 animate-pulse">
-                <span className="text-5xl">{selectedTrack.badgeIcon}</span>
+            <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-md z-30 flex flex-col items-center justify-center p-4 sm:p-6 text-center overflow-y-auto">
+              <div className="w-16 h-16 sm:w-22 sm:h-22 rounded-3xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 p-1 flex items-center justify-center shadow-2xl mb-3 animate-pulse shrink-0">
+                <span className="text-3xl sm:text-5xl">{selectedTrack.badgeIcon}</span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight mb-2">
+              <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight mb-1.5">
                 ⚡ 節奏捕捉 Rhythm Catch
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed mb-6">
-                彩色音符從天而降！當音符緩緩落下至底部判定線的瞬間，
-                <br />
-                <strong>敲擊琴鍵、敲擊電腦鍵盤或輕觸螢幕</strong>，訓練精準節拍節奏感！
+              <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed mb-4">
+                彩色音符從天而降！當音符落至底部判定線時，
+                <strong>敲擊琴鍵、電腦鍵盤或螢幕打擊板</strong>！
               </p>
 
               {/* Input Mode Guide */}
-              <div className="grid grid-cols-3 gap-2 max-w-md w-full mb-6 text-left">
-                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                  <span className="text-xs font-bold text-sky-400 block mb-0.5">⌨️ 電腦鍵盤</span>
-                  <span className="text-[11px] text-slate-400 block">
-                    按鍵 {selectedTrack.lanes.map((l) => l.keyLabel).join(', ')} 或 1~5
+              <div className="grid grid-cols-3 gap-2 max-w-md w-full mb-5 text-left">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2">
+                  <span className="text-[11px] sm:text-xs font-bold text-sky-400 block mb-0.5">⌨️ 電腦鍵盤</span>
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 block">
+                    {selectedTrack.lanes.map((l) => l.keyLabel).join(', ')} 或 1~5
                   </span>
                 </div>
-                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                  <span className="text-xs font-bold text-emerald-400 block mb-0.5">🎙️ 真實鋼琴</span>
-                  <span className="text-[11px] text-slate-400 block">
-                    麥克風即時聽琴，精準辨識彈奏
+                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2">
+                  <span className="text-[11px] sm:text-xs font-bold text-emerald-400 block mb-0.5">🎙️/🎹 鋼琴</span>
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 block">
+                    麥克風或 USB/藍牙 MIDI
                   </span>
                 </div>
-                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                  <span className="text-xs font-bold text-purple-400 block mb-0.5">📱 螢幕觸控</span>
-                  <span className="text-[11px] text-slate-400 block">
-                    輕敲底部彩色打擊板即時打拍
+                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2">
+                  <span className="text-[11px] sm:text-xs font-bold text-purple-400 block mb-0.5">📱 螢幕觸控</span>
+                  <span className="text-[10px] sm:text-[11px] text-slate-400 block">
+                    輕敲底部彩色打擊板
                   </span>
                 </div>
               </div>
 
               {/* Start Button */}
-              <button
-                onClick={handleStartGame}
-                className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-base md:text-lg font-black shadow-xl shadow-blue-500/30 transition-all active:scale-95"
-              >
-                ▶ 開始挑戰 《{selectedTrack.title}》
-              </button>
+              <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-sm justify-center">
+                <button
+                  onClick={handleStartGame}
+                  className="w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-b from-[#fcd34d] to-[#d97706] hover:brightness-105 text-[#0e132b] border border-[#fde68a] text-sm sm:text-base font-black shadow-xl shadow-blue-500/30 transition-all active:scale-95"
+                >
+                  ▶ 開始挑戰 《{selectedTrack.title}》
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsTrackSheetOpen(true)}
+                  className="md:hidden w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-[#171e42] text-[#e6c27a] border border-[#e6c27a]/40 text-xs font-black active:scale-95"
+                >
+                  🎵 切換曲目 / 速度 / MIDI
+                </button>
+              </div>
             </div>
           )}
 
@@ -1292,6 +1331,125 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
           )}
         </div>
       </div>
+
+      {/* Mobile Collapsible Track & Settings Bottom Sheet */}
+      {isTrackSheetOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 flex items-end bg-slate-950/70 backdrop-blur-xs animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setIsTrackSheetOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-h-[75vh] bg-gradient-to-b from-[#171e42] to-[#0e132b] border-t-2 border-[#e6c27a]/60 rounded-t-3xl shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="flex justify-center pt-2.5 pb-1">
+              <div className="w-10 h-1.5 rounded-full bg-[#e6c27a]/40" />
+            </div>
+            <div className="px-4 py-2.5 border-b border-[#e6c27a]/25 flex items-center justify-between">
+              <span className="text-sm font-black text-[#fcd34d]">🎵 選擇曲目與輸入設定</span>
+              <button
+                type="button"
+                onClick={() => setIsTrackSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/10 text-white font-black text-sm flex items-center justify-center"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3.5 flex flex-col gap-3">
+              {/* Input Mode Switcher */}
+              <div className="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handleSelectInputMode('keyboard')}
+                  className={`py-2 rounded-lg font-black ${
+                    activeInputMode === 'keyboard' ? 'bg-blue-600 text-white' : 'text-slate-300'
+                  }`}
+                >
+                  ⌨️ 鍵盤
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectInputMode('microphone')}
+                  className={`py-2 rounded-lg font-black ${
+                    activeInputMode === 'microphone' ? 'bg-emerald-600 text-white' : 'text-slate-300'
+                  }`}
+                >
+                  🎙️ 聽琴
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectInputMode('midi')}
+                  className={`py-2 rounded-lg font-black ${
+                    activeInputMode === 'midi' ? 'bg-purple-600 text-white' : 'text-slate-300'
+                  }`}
+                >
+                  🎹 MIDI
+                </button>
+              </div>
+
+              {/* Speed Multiplier */}
+              <div className="grid grid-cols-4 gap-1 p-1 bg-slate-950/60 rounded-xl border border-slate-800">
+                {[0.75, 1.0, 1.25, 1.5].map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setSpeedMultiplier(val)}
+                    className={`py-1.5 rounded-lg text-xs font-black ${
+                      speedMultiplier === val ? 'bg-blue-600 text-white' : 'text-slate-400'
+                    }`}
+                  >
+                    {val}x
+                  </button>
+                ))}
+              </div>
+
+              {/* Track List */}
+              <div className="flex flex-col gap-2">
+                {RHYTHM_CATCH_TRACKS.map((track) => {
+                  const isSelected = track.id === selectedTrack.id;
+                  return (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => {
+                        if (gameState === 'PLAYING') setGameState('IDLE');
+                        setSelectedTrack(track);
+                        setIsTrackSheetOpen(false);
+                      }}
+                      className={`p-3 rounded-2xl border text-left flex items-center justify-between gap-2 ${
+                        isSelected
+                          ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b] border-[#fde68a]'
+                          : 'bg-slate-800/60 border-slate-700 text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-xl">{track.badgeIcon}</span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-black truncate">{track.title}</div>
+                          <div
+                            className={`text-[11px] font-bold truncate ${
+                              isSelected ? 'text-[#0e132b]/80' : 'text-slate-400'
+                            }`}
+                          >
+                            {track.mentorName} · {track.bpm} BPM
+                          </div>
+                        </div>
+                      </div>
+                      {highScores[track.id] !== undefined && (
+                        <span className="text-[11px] font-mono font-black shrink-0">
+                          ★ {highScores[track.id]}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

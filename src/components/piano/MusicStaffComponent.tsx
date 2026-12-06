@@ -231,7 +231,7 @@ export const MusicStaffComponent: React.FC<MusicStaffComponentProps> = ({
       {/* SVG Canvas Container */}
       <div className="relative w-full overflow-x-auto bg-gradient-to-b from-amber-50/95 via-white to-amber-50/95 rounded-3xl shadow-xl border-2 border-amber-300/80 p-3 scrollbar-thin">
         <svg
-          viewBox={clef === 'grand' ? `0 0 ${staffWidth} 320` : `0 0 ${staffWidth} 180`}
+          viewBox={clef === 'grand' ? `0 -18 ${staffWidth} 338` : `0 -14 ${staffWidth} 194`}
           className="w-full h-auto min-w-[620px]"
           preserveAspectRatio="xMidYMid meet"
           shapeRendering="geometricPrecision"
@@ -259,7 +259,7 @@ export const MusicStaffComponent: React.FC<MusicStaffComponentProps> = ({
               <line x1="42" y1="36" x2="42" y2="268" stroke="#1E293B" strokeWidth="4" />
 
               {/* Upper Treble Staff Header Text */}
-              <text x="52" y="24" fontSize="12" fontWeight="900" fill="#2563EB" fontFamily="sans-serif">
+              <text x="112" y="24" fontSize="12" fontWeight="900" fill="#2563EB" fontFamily="sans-serif">
                 🎼 高音譜表 (右手旋律區 · Treble Staff)
               </text>
               {/* Lower Bass Staff Header Text */}
@@ -542,7 +542,7 @@ export const MusicStaffComponent: React.FC<MusicStaffComponentProps> = ({
           {/* ======================================================= */}
           {clef === 'treble' && (
             <g>
-              <text x="52" y="24" fontSize="12" fontWeight="900" fill="#2563EB" fontFamily="sans-serif">
+              <text x="112" y="24" fontSize="12" fontWeight="900" fill="#2563EB" fontFamily="sans-serif">
                 🎼 高音譜表 (Treble Staff / G 譜號)
               </text>
 
