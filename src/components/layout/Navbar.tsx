@@ -5,6 +5,7 @@ import { micAdapter } from '../../audio/microphoneAdapter';
 import { IPadInstallGuideModal } from '../modals/IPadInstallGuideModal';
 import { TabletDockDrawer } from './TabletDockDrawer';
 import { DeployDownloadModal } from '../modals/DeployDownloadModal';
+import { APP_VERSION } from '../../constants/version';
 
 type NavTabId = 'map' | 'concert' | 'gym' | 'rhythm' | 'shooter' | 'freeplay' | 'badges' | 'theory';
 
@@ -291,7 +292,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="皇家音樂廳側邊導覽軌"
           className={`hidden md:flex md:w-[72px] md:flex-col md:items-center md:justify-between shrink-0 sticky top-0 h-screen py-2.5 px-1.5 bg-gradient-to-b from-[#13193b] via-[#0e132b] to-[#0a0e22] border-r border-[#e6c27a]/45 shadow-[6px_0_24px_rgba(4,6,18,0.55)] text-[#fffbf2] select-none z-40 ${className || ''}`}
         >
-          {/* Top: Frameless Transparent Kai Piano Logo (already includes Kai Piano wordmark!) */}
+          {/* Top: Frameless Transparent Kai Piano Logo + Version Tag */}
           <button
             type="button"
             onClick={() => {
@@ -301,15 +302,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectTab('map');
               }
             }}
-            title="Kai Piano 鋼琴大冒險 · 回到冒險地圖（在首頁點擊可重播進場動畫）"
-            className="group relative flex items-center justify-center focus:outline-none shrink-0 transition-transform hover:scale-105 active:scale-95"
+            title={`Kai Piano 鋼琴大冒險 ${APP_VERSION} · 回到冒險地圖（在首頁點擊可重播進場動畫）`}
+            className="group relative flex flex-col items-center justify-center focus:outline-none shrink-0 transition-transform hover:scale-105 active:scale-95"
           >
             <img
               src={`${import.meta.env.BASE_URL}images/logo/kai_piano_logo.png`}
               alt="Kai Piano 鋼琴大冒險"
-              className="w-[62px] h-[62px] object-contain drop-shadow-[0_3px_10px_rgba(253,230,138,0.35)]"
+              className="w-[56px] h-[56px] object-contain drop-shadow-[0_3px_10px_rgba(253,230,138,0.35)]"
               draggable={false}
             />
+            <span className="mt-0.5 text-[9px] font-mono font-bold tracking-wider text-amber-200/80 leading-none">
+              {APP_VERSION}
+            </span>
           </button>
 
           {/* Center: 8 Compact Icon+2-char Navigation Buttons (Fits cleanly in 768px height!) */}
@@ -410,15 +414,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectTab('map');
               }
             }}
-            title="回到首頁（在首頁點擊可重播進場動畫）"
-            className="flex items-center focus:outline-none active:scale-95 transition-transform"
+            title={`回到首頁（${APP_VERSION} · 在首頁點擊可重播進場動畫）`}
+            className="flex flex-col items-center justify-center focus:outline-none active:scale-95 transition-transform"
           >
             <img
               src={`${import.meta.env.BASE_URL}images/logo/kai_piano_logo.png`}
               alt="Kai Piano 鋼琴大冒險"
-              className="h-9 w-auto object-contain drop-shadow-[0_2px_6px_rgba(253,230,138,0.3)]"
+              className="h-7 w-auto object-contain drop-shadow-[0_2px_6px_rgba(253,230,138,0.3)]"
               draggable={false}
             />
+            <span className="text-[8px] font-mono font-bold tracking-wider text-amber-200/80 leading-none">
+              {APP_VERSION}
+            </span>
           </button>
 
           <div className="flex items-center gap-1.5">
