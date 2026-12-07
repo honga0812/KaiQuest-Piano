@@ -102,6 +102,76 @@ class SpeechGuideManager {
   }
 
   /**
+   * Resolves a static audio path respecting Vite BASE_URL (for GitHub Pages / subpath deployments).
+   */
+  private resolveAudioUrl(url: string): string {
+    if (/^https?:\/\//i.test(url) || url.startsWith('blob:')) return url;
+    const base = import.meta.env.BASE_URL || '/';
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+    return `${normalizedBase}${url.replace(/^\/+/, '')}`;
+  }
+
+  /**
+   * Plays a pre-recorded neural voice audio file directly, interrupting any prior voice cleanly.
+   */
+  public async playAudioClip(
+    audioPath: string,
+    displayText?: string,
+    emotion: SpeechEmotion = 'friendly'
+  ): Promise<boolean> {
+    if (typeof window === 'undefined' || !audioPath) return false;
+
+    this.stop();
+    const currentSession = ++this.sessionId;
+    this.currentEmotion = emotion;
+    this.currentText = displayText ?? null;
+    this.isSpeaking = true;
+    this.notifyStatus(true, this.currentText, emotion);
+
+    try {
+      const fullUrl = this.resolveAudioUrl(audioPath);
+      let audio = this.preloadedAudios.get(fullUrl);
+      if (!audio) {
+        audio = new Audio(fullUrl);
+        audio.preload = 'auto';
+        this.preloadedAudios.set(fullUrl, audio);
+      }
+
+      this.currentAudio = audio;
+      audio.currentTime = 0;
+
+      audio.onended = () => {
+        if (this.sessionId === currentSession) {
+          this.isSpeaking = false;
+          this.currentText = null;
+          this.currentAudio = null;
+          this.notifyStatus(false, null, emotion);
+        }
+      };
+
+      audio.onerror = () => {
+        if (this.sessionId === currentSession) {
+          this.isSpeaking = false;
+          this.currentText = null;
+          this.currentAudio = null;
+          this.notifyStatus(false, null, emotion);
+        }
+      };
+
+      await audio.play();
+      return true;
+    } catch {
+      if (this.sessionId === currentSession) {
+        this.isSpeaking = false;
+        this.currentText = null;
+        this.currentAudio = null;
+        this.notifyStatus(false, null, emotion);
+      }
+      return false;
+    }
+  }
+
+  /**
    * Preloads common static audio clips into memory for instantaneous (0ms) response
    */
   public preloadCommonPhrases(): void {
@@ -112,7 +182,7 @@ class SpeechGuideManager {
       try {
         const audio = new Audio();
         audio.preload = 'auto';
-        audio.src = url;
+        audio.src = this.resolveAudioUrl(url);
         this.preloadedAudios.set(text, audio);
       } catch {
         // ignore preload errors
@@ -121,7 +191,7 @@ class SpeechGuideManager {
   }
 
   /**
-   * Intelligently selects the warmest, most natural Chinese voice for fallback
+   * Intelligently selects the warmest, most natural Chinese/Taiwanese voice for fallback
    */
   public pickBestVoice(): SpeechSynthesisVoice | null {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
@@ -130,18 +200,22 @@ class SpeechGuideManager {
     if (!voices || voices.length === 0) return null;
 
     const naturalKeywords = [
-      'xiaoxiao',  // Microsoft Xiaoxiao Natural (warm, child-friendly)
       'hsiaochen', // Microsoft HsiaoChen Natural (Taiwanese warm female)
-      'yunxi',     // Microsoft Yunxi Natural (lively boy-like)
-      'tingting',  // Apple Tingting (Siri natural)
+      'hsiaoyu',   // Microsoft HsiaoYu Natural (Taiwanese lively)
       'meijia',    // Apple Meijia (Taiwanese natural)
-      'sinji',     // Apple Sinji
+      'xiaoyi',    // Microsoft Xiaoyi Natural (bright child-friendly)
+      'yunxia',    // Microsoft Yunxia Natural (child boy)
+      'xiaoxiao',  // Microsoft Xiaoxiao Natural (warm)
+      'tingting',  // Apple Tingting (Siri natural)
+      'siri',      // Apple Siri enhanced voices
       'google 國語',
       'google 普通话',
-      'yating',    // Taiwan AI natural voice
+      'yating',    // Taiwan natural voice
       'hanhan',    // Warm female voice
       'natural',
       'neural',
+      'premium',
+      'enhanced',
     ];
 
     for (const kw of naturalKeywords) {
@@ -163,7 +237,7 @@ class SpeechGuideManager {
   }
 
   /**
-   * Transforms raw speech into lively child-friendly clauses with emotional dynamic pitch/rate
+   * Transforms raw speech into warm, natural child-friendly clauses (gentle pitch/rate to avoid robotic artifacts)
    */
   public buildKidPhrases(rawText: string, emotion: SpeechEmotion = 'friendly'): ChunkParam[] {
     const sentences = rawText
@@ -174,48 +248,49 @@ class SpeechGuideManager {
 
     if (sentences.length === 0) return [];
 
+    // Keep pitch natural (1.02–1.12) so browser TTS never sounds squeaky or robotic
     const basePitch =
       emotion === 'excited' || emotion === 'celebrating'
-        ? 1.28
+        ? 1.11
         : emotion === 'encouraging'
-        ? 1.24
+        ? 1.08
         : emotion === 'calm'
-        ? 1.12
-        : 1.20;
+        ? 1.02
+        : 1.06;
     const baseRate =
       emotion === 'excited' || emotion === 'celebrating'
-        ? 1.02
+        ? 0.99
         : emotion === 'calm'
         ? 0.90
-        : 0.96;
+        : 0.95;
 
     return sentences.map((sentence, idx) => {
       let pitch = basePitch;
       let rate = baseRate;
-      let pauseAfter = 80;
+      let pauseAfter = 75;
 
       const isExclamation = /[！!~～]/.test(sentence);
       const isQuestion = /[？?]/.test(sentence);
       const isComma = /[，,；;]/.test(sentence);
 
       if (idx === 0 && (isExclamation || sentence.length < 8)) {
-        pitch = Math.min(1.38, basePitch + 0.08);
-        rate = Math.min(1.08, baseRate + 0.04);
-        pauseAfter = 110;
+        pitch = Math.min(1.15, basePitch + 0.04);
+        rate = Math.min(1.03, baseRate + 0.02);
+        pauseAfter = 95;
       } else if (idx === sentences.length - 1 && isExclamation) {
-        pitch = Math.min(1.35, basePitch + 0.06);
+        pitch = Math.min(1.14, basePitch + 0.03);
         rate = baseRate;
-        pauseAfter = 60;
+        pauseAfter = 55;
       } else if (isQuestion) {
-        pitch = Math.min(1.32, basePitch + 0.05);
-        pauseAfter = 100;
+        pitch = Math.min(1.13, basePitch + 0.03);
+        pauseAfter = 90;
       } else if (isComma) {
-        pauseAfter = 70;
+        pauseAfter = 65;
       }
 
       const text = sentence
         .replace(/！/g, '！')
-        .replace(/。/g, '～')
+        .replace(/。/g, '，')
         .trim();
 
       return {
@@ -288,7 +363,7 @@ class SpeechGuideManager {
 
     if (!audio && staticUrl) {
       try {
-        audio = new Audio(staticUrl);
+        audio = new Audio(this.resolveAudioUrl(staticUrl));
         audio.preload = 'auto';
         this.preloadedAudios.set(cleanText, audio);
       } catch {

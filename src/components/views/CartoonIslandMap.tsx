@@ -6,6 +6,42 @@ import { pianoSynth } from '../../audio/pianoSynthesizer';
 import { ISLAND_MAP_THEMES, StationThematicCoord } from './islandMapThemes';
 import { IslandThematicScenery } from './IslandThematicScenery';
 import { speechGuide } from '../../utils/speechGuide';
+import {
+  MapVoiceCharacter,
+  getAnimalVoiceTip,
+  playAnimalVoiceTip,
+} from '../../data/animalVoiceTips';
+
+const VOICE_CHARACTER_META: Record<
+  MapVoiceCharacter,
+  { img: string; ring: string; label: string }
+> = {
+  rex_dino: {
+    img: 'images/friends/rex_dino.png',
+    ring: 'border-emerald-400',
+    label: '小恐龍 Rex',
+  },
+  pico_dolphin: {
+    img: 'images/friends/pico_dolphin.png',
+    ring: 'border-sky-400',
+    label: '小海豚 Pico',
+  },
+  eli_lion: {
+    img: 'images/friends/eli_lion.png',
+    ring: 'border-amber-400',
+    label: '暖暖獅子 Eli',
+  },
+  kabuto_beetle: {
+    img: 'images/friends/kabuto_beetle.png',
+    ring: 'border-blue-400',
+    label: '甲蟲 Kabuto',
+  },
+  kai: {
+    img: 'images/kai/kai_welcome.png',
+    ring: 'border-[#e6c27a]',
+    label: '探險家 Kai',
+  },
+};
 
 interface CartoonIslandMapProps {
   lessons: Lesson[];
@@ -23,7 +59,8 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
   className = '',
 }) => {
   const [selectedStationLesson, setSelectedStationLesson] = useState<Lesson | null>(null);
-  const [animalSpeech, setAnimalSpeech] = useState<{ animal: string; text: string } | null>(null);
+  const [animalSpeech, setAnimalSpeech] = useState<{ character: MapVoiceCharacter; text: string } | null>(null);
+  const animalSpeechTimerRef = useRef<number | null>(null);
   const [spriteState, setSpriteState] = useState<KaiSpriteState>('idle');
   const [isVoiceGuideEnabled, setIsVoiceGuideEnabled] = useState(true);
   const [speakingText, setSpeakingText] = useState<string | null>(null);
@@ -106,24 +143,30 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
     speakLessonGuide(station.lesson, station.name);
   };
 
-  const handleAnimalClick = (name: string, speech: string) => {
+  const handleAnimalClick = (character: MapVoiceCharacter) => {
     pianoSynth.playCorrectHitSound();
-    setAnimalSpeech({ animal: name, text: speech });
+    const tip = isVoiceGuideEnabled
+      ? playAnimalVoiceTip(currentAge, character)
+      : getAnimalVoiceTip(currentAge, character);
 
-    // Speak mentor speech if enabled
-    if (isVoiceGuideEnabled) {
-      setSpeakingText(`${name}說：${speech}`);
-      speechGuide.speak(`${name}說：${speech}`, {
-        emotion: 'excited',
-        onEnd: () => setSpeakingText(null),
-        onError: () => setSpeakingText(null),
-      });
+    setAnimalSpeech({ character, text: tip.text });
+
+    if (animalSpeechTimerRef.current !== null) {
+      window.clearTimeout(animalSpeechTimerRef.current);
     }
-
-    setTimeout(() => {
-      setAnimalSpeech((curr) => (curr?.animal === name ? null : curr));
-    }, 4500);
+    animalSpeechTimerRef.current = window.setTimeout(() => {
+      setAnimalSpeech(null);
+      animalSpeechTimerRef.current = null;
+    }, 5500);
   };
+
+  useEffect(() => {
+    return () => {
+      if (animalSpeechTimerRef.current !== null) {
+        window.clearTimeout(animalSpeechTimerRef.current);
+      }
+    };
+  }, []);
 
   // Build smooth Catmull-Rom -> Cubic Bezier SVG path connecting all 12 stations organically
   const pathD = (() => {
@@ -199,6 +242,45 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Safe Top-Center Floating 3D Character Piano Tip Bubble (Zero Clipping, Zero "XX說：" prefix!) */}
+      {animalSpeech && (() => {
+        const meta = VOICE_CHARACTER_META[animalSpeech.character];
+        return (
+          <div
+            onClick={() => setAnimalSpeech(null)}
+            role="status"
+            className="absolute top-12 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md cursor-pointer animate-fade-in"
+          >
+            <div className="flex items-center gap-3 rounded-3xl bg-[#fffdf7]/96 backdrop-blur-md border-2 border-[#e6c27a] px-3.5 py-2.5 shadow-[0_14px_34px_rgba(14,19,43,0.45)] text-left">
+              <div
+                className={`w-12 h-12 rounded-full overflow-hidden border-[2.5px] ${meta.ring} bg-[#0e132b] shrink-0 shadow-md`}
+              >
+                <img
+                  src={`${import.meta.env.BASE_URL}${meta.img}`}
+                  alt={meta.label}
+                  className="w-full h-full object-cover object-top"
+                  draggable={false}
+                />
+              </div>
+              <p className="flex-1 text-xs sm:text-sm font-black text-slate-800 leading-snug">
+                {animalSpeech.text}
+              </p>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAnimalSpeech(null);
+                }}
+                aria-label="關閉提示氣泡"
+                className="w-6 h-6 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-black flex items-center justify-center shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* SVG Cartoon Illustrated Island Map - Full Viewport Showcase (85%+ on iPad 1024x768!) */}
       <div className="relative w-full min-h-[420px] h-[calc(100vh-175px)] md:h-[calc(100vh-76px)]">
@@ -358,7 +440,7 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
           <g
             transform={`translate(${currentTheme.animalAnchors.rex.x}, ${currentTheme.animalAnchors.rex.y}) scale(0.68)`}
             className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
-            onClick={() => handleAnimalClick('小恐龍 Rex', '每一步都要踩穩音準，手臂要放鬆喔！')}
+            onClick={() => handleAnimalClick('rex_dino')}
           >
             <RexDinoSvg size={82} />
             <g transform="translate(54, 98)">
@@ -373,7 +455,7 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
           <g
             transform={`translate(${currentTheme.animalAnchors.pico.x}, ${currentTheme.animalAnchors.pico.y}) scale(0.68)`}
             className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
-            onClick={() => handleAnimalClick('海豚 Pico', '手指像躍起的浪花一樣，跳音要輕盈活潑！')}
+            onClick={() => handleAnimalClick('pico_dolphin')}
           >
             <PicoDolphinSvg size={82} />
             <g transform="translate(54, 98)">
@@ -388,7 +470,7 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
           <g
             transform={`translate(${currentTheme.animalAnchors.eli.x}, ${currentTheme.animalAnchors.eli.y}) scale(0.68)`}
             className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
-            onClick={() => handleAnimalClick('暖暖獅子 Eli', '手型要像握住一顆小蘋果，手腕保持柔軟！')}
+            onClick={() => handleAnimalClick('eli_lion')}
           >
             <EliLionSvg size={86} mood="happy" />
             <g transform="translate(66, 105)">
@@ -403,7 +485,7 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
           <g
             transform={`translate(${currentTheme.animalAnchors.kabuto.x}, ${currentTheme.animalAnchors.kabuto.y}) scale(0.68)`}
             className="cursor-pointer transition-transform hover:scale-105 active:scale-95"
-            onClick={() => handleAnimalClick('甲蟲 Kabuto', '節奏滴答滴答敲，跟著節拍器準確彈奏！')}
+            onClick={() => handleAnimalClick('kabuto_beetle')}
           >
             <KabutoBeetleSvg size={82} />
             <g transform="translate(56, 92)">
@@ -613,7 +695,7 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
                 className="cursor-pointer"
                 onClick={() => {
                   setSpriteState('walking');
-                  handleAnimalClick('探險家 Kai', `出發！我們一起練習第 ${activeCoord.lessonNumber} 課吧！`);
+                  handleAnimalClick('kai');
                   setTimeout(() => setSpriteState('celebrating'), 600);
                   setTimeout(() => setSpriteState('idle'), 2200);
                 }}
@@ -650,28 +732,6 @@ export const CartoonIslandMap: React.FC<CartoonIslandMapProps> = ({
             );
           })()}
 
-          {/* 8. Animal Speech Bubble Popup */}
-          {animalSpeech && (
-            <g transform="translate(500, 160)" className="animate-bounce">
-              <rect
-                x="-150"
-                y="-25"
-                width="300"
-                height="50"
-                rx="25"
-                fill="#FFFFFF"
-                stroke="#3B82F6"
-                strokeWidth="3"
-                filter="url(#strongShadow)"
-              />
-              <text x="0" y="-3" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1E3A8A">
-                📢 {animalSpeech.animal} 說：
-              </text>
-              <text x="0" y="15" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#0F172A">
-                {animalSpeech.text}
-              </text>
-            </g>
-          )}
         </svg>
       </div>
 

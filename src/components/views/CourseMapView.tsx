@@ -8,6 +8,7 @@ import { CartoonIslandMap } from './CartoonIslandMap';
 import { WeeklyLearningPlan } from './WeeklyLearningPlan';
 import { pianoSynth } from '../../audio/pianoSynthesizer';
 import { speechGuide } from '../../utils/speechGuide';
+import { HomeMetronomeWidget } from '../common/HomeMetronomeWidget';
 
 interface CourseMapViewProps {
   progress: UserProgress;
@@ -120,10 +121,10 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
       {/* ========================================================================= */}
       {/* Option B: Single Sleek 48px Royal Theatre Header Bar (No Stacked Ribbons!) */}
       {/* ========================================================================= */}
-      <div className="sticky top-0 z-30 bg-[#0e132b]/95 backdrop-blur-xl border-b border-[#e6c27a]/40 px-3 md:px-4 py-2 flex items-center justify-between gap-2 shrink-0">
+      <div className="sticky top-0 z-[60] bg-[#0e132b]/95 backdrop-blur-xl border-b border-[#e6c27a]/40 px-2 sm:px-3 md:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
         {/* Left: Island Title + Age Dropdown + Compact Stars */}
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-8 h-8 rounded-xl bg-[#171e42] border border-[#e6c27a]/45 flex items-center justify-center text-lg shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
+          <span className="hidden sm:flex w-8 h-8 rounded-xl bg-[#171e42] border border-[#e6c27a]/45 items-center justify-center text-lg shrink-0">
             {currentAge === 4 ? '🏖️' : currentAge === 5 ? '🌲' : currentAge === 6 ? '🌊' : '⚡'}
           </span>
 
@@ -198,8 +199,9 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
           </div>
         </div>
 
-        {/* Right: Secondary Views Dropdown + Quick Resume Lesson CTA */}
+        {/* Right: Home Metronome + Secondary Views Dropdown + Quick Resume Lesson CTA */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <HomeMetronomeWidget />
           {!isViewingMainMap && (
             <button
               type="button"
@@ -344,11 +346,12 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
           <button
             type="button"
             onClick={() => handleLessonCardClick(nextRecommendedLesson, true)}
-            className="flex items-center gap-1.5 rounded-xl border border-[#fde68a] bg-gradient-to-b from-[#fcd34d] to-[#d97706] px-3 py-1.5 text-xs font-black text-[#0e132b] shadow-md transition hover:brightness-105 active:scale-95 whitespace-nowrap"
+            className="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-[#fde68a] bg-gradient-to-b from-[#fcd34d] to-[#d97706] px-2.5 sm:px-3 py-1.5 text-xs font-black text-[#0e132b] shadow-md transition hover:brightness-105 active:scale-95 whitespace-nowrap shrink-0"
             title={`立即開始第 ${nextRecommendedLesson.lessonNumber} 課「${nextRecommendedLesson.title}」`}
           >
             <span>🚀</span>
-            <span className="max-w-[110px] sm:max-w-[170px] truncate">
+            <span className="sm:hidden">第 {nextRecommendedLesson.lessonNumber} 課</span>
+            <span className="hidden sm:inline max-w-[170px] truncate">
               第 {nextRecommendedLesson.lessonNumber} 課《{nextRecommendedLesson.songName}》
             </span>
             <span>➔</span>

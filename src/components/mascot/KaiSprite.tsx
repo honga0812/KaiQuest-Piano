@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 
 export type KaiSpriteState = 'idle' | 'walking' | 'celebrating';
 
@@ -14,12 +14,9 @@ interface KaiSpriteProps {
 }
 
 /**
- * KaiSprite: Vector-based multi-frame Sprite Animation System for Explorer Kai.
- * Features:
- * - Real multi-frame walk cycle with swinging arms, alternating boots, bouncing backpack, and bobbing cap.
- * - Dynamic direction flipping (facing left or right).
- * - Animated musical particles trail when walking.
- * - Zero external bitmap dependencies, perfectly scalable SVG sprite.
+ * KaiSprite: Unified 3D Pixar Kai Boy Medallion Sprite for SVG Adventure Maps.
+ * Replaces legacy geometric vector boy with our crisp 3D Kai Boy portrait,
+ * complete with bounce physics, golden halo, and floating musical notes.
  */
 export const KaiSprite: React.FC<KaiSpriteProps> = ({
   x = 0,
@@ -31,66 +28,30 @@ export const KaiSprite: React.FC<KaiSpriteProps> = ({
   onClick,
   className = '',
 }) => {
-  // Sprite frame counter: 0, 1, 2, 3 for 4-phase walk cycle
   const [frame, setFrame] = useState(0);
+  const uid = useId().replace(/:/g, '');
+  const clipId = `kai-sprite-clip-${uid}`;
+  const gradId = `kai-sprite-ring-${uid}`;
 
   useEffect(() => {
-    const intervalTime = state === 'walking' ? 180 : state === 'celebrating' ? 220 : 600;
+    const intervalTime = state === 'walking' ? 180 : state === 'celebrating' ? 220 : 650;
     const timer = setInterval(() => {
       setFrame((prev) => (prev + 1) % 4);
     }, intervalTime);
     return () => clearInterval(timer);
   }, [state]);
 
-  // Frame-dependent transforms for walking/celebrating
-  // Walk cycle physics:
-  // Frame 0: Right foot forward, left arm forward
-  // Frame 1: Mid-stride lift, slight vertical bounce
-  // Frame 2: Left foot forward, right arm forward
-  // Frame 3: Mid-stride lift opposite, slight vertical bounce
-  const legAngleL =
-    state === 'walking'
-      ? frame === 0 ? -22 : frame === 1 ? -6 : frame === 2 ? 24 : 8
-      : state === 'celebrating'
-      ? frame % 2 === 0 ? -12 : 8
-      : 0;
-
-  const legAngleR =
-    state === 'walking'
-      ? frame === 0 ? 24 : frame === 1 ? 8 : frame === 2 ? -22 : -6
-      : state === 'celebrating'
-      ? frame % 2 === 0 ? 12 : -8
-      : 0;
-
-  const armAngleL =
-    state === 'walking'
-      ? frame === 0 ? 25 : frame === 1 ? 5 : frame === 2 ? -25 : -5
-      : state === 'celebrating'
-      ? frame % 2 === 0 ? -45 : -30
-      : -10;
-
-  const armAngleR =
-    state === 'walking'
-      ? frame === 0 ? -25 : frame === 1 ? -5 : frame === 2 ? 25 : 5
-      : state === 'celebrating'
-      ? frame % 2 === 0 ? 45 : 30
-      : 10;
-
   const bodyBounceY =
     state === 'walking'
-      ? frame % 2 === 1 ? -3 : 0
+      ? frame % 2 === 1 ? -5 : 0
       : state === 'celebrating'
-      ? frame % 2 === 1 ? -7 : 0
-      : frame % 2 === 1 ? -1 : 0;
-
-  const capTilt =
-    state === 'walking'
-      ? frame === 0 ? -2 : frame === 2 ? 2 : 0
-      : state === 'celebrating'
-      ? frame % 2 === 0 ? -5 : 5
-      : 0;
+      ? frame % 2 === 1 ? -9 : 0
+      : frame % 2 === 1 ? -2 : 0;
 
   const isFlipped = facing === 'left';
+  const radius = Math.round(size * 0.44);
+  const portraitFile =
+    state === 'celebrating' ? 'kai_repertoire.png' : 'kai_welcome.png';
 
   return (
     <g
@@ -98,69 +59,55 @@ export const KaiSprite: React.FC<KaiSpriteProps> = ({
       className={`select-none cursor-pointer transition-transform duration-700 ease-out ${className}`}
       onClick={onClick}
     >
-      {/* Musical footsteps & dust puff trail when walking */}
-      {state === 'walking' && showMusicNotes && (
-        <g opacity="0.85" className="pointer-events-none">
+      <defs>
+        <clipPath id={clipId}>
+          <circle cx="0" cy="0" r={radius - 3} />
+        </clipPath>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FDE68A" />
+          <stop offset="50%" stopColor="#E6C27A" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+      </defs>
+
+      {/* Soft Ground Shadow */}
+      <ellipse cx="0" cy={radius + 4} rx={radius * 0.72} ry="6" fill="#0F172A" opacity="0.28" />
+
+      {/* Musical footsteps / sparkle trail */}
+      {showMusicNotes && (state === 'walking' || state === 'celebrating') && (
+        <g opacity="0.9" className="pointer-events-none">
           <text
-            x={isFlipped ? 28 : -28}
-            y={frame % 2 === 0 ? -15 : -25}
-            fontSize="12"
-            fill="#F59E0B"
+            x={isFlipped ? radius + 6 : -(radius + 14)}
+            y={frame % 2 === 0 ? -12 : -22}
+            fontSize="14"
+            fill="#FDE047"
             fontWeight="bold"
-            className="animate-pulse"
           >
             {frame % 2 === 0 ? '♪' : '♫'}
           </text>
-          <ellipse
-            cx={isFlipped ? 18 : -18}
-            cy="28"
-            rx={frame % 2 === 0 ? 7 : 4}
-            ry={2}
-            fill="#FDE68A"
-            opacity="0.6"
-          />
         </g>
       )}
 
-      {/* Celebrating Star Burst */}
-      {state === 'celebrating' && (
-        <g opacity="0.9" className="pointer-events-none">
-          <text x="-24" y="-36" fontSize="14" fill="#FBBF24" className="animate-spin">
-            ✨
-          </text>
-          <text x="22" y="-32" fontSize="13" fill="#38BDF8">
-            ⭐
-          </text>
-        </g>
-      )}
-
-      {/* Ground Contact Shadow */}
-      <ellipse
-        cx="0"
-        cy="24"
-        rx={size * 0.28}
-        ry={size * 0.08}
-        fill="#0F172A"
-        opacity="0.22"
-      />
-
-      {/* Unified 3D Disney-style Fox Conductor Kai medallion (hops with the walk-cycle frame) */}
-      <g transform={`translate(0, ${bodyBounceY - 8}) rotate(${capTilt})`}>
-        <defs>
-          <clipPath id="kaiSpriteClip">
-            <circle cx="0" cy="0" r="24" />
-          </clipPath>
-        </defs>
-        <circle cx="0" cy="0" r="27" fill="#0e132b" stroke="#e6c27a" strokeWidth="3" />
+      {/* Bouncing 3D Kai Medallion */}
+      <g transform={`translate(0, ${bodyBounceY})`}>
+        {/* Outer Warm Gold Aura */}
+        <circle cx="0" cy="0" r={radius + 4} fill={`url(#${gradId})`} opacity="0.32" />
+        {/* Golden Rim */}
+        <circle cx="0" cy="0" r={radius} fill={`url(#${gradId})`} filter="url(#softShadow)" />
+        {/* Inner Navy Backing */}
+        <circle cx="0" cy="0" r={radius - 3} fill="#0E132B" />
+        {/* 3D Kai Boy Portrait */}
         <image
-          href={`${import.meta.env.BASE_URL}images/kai/kai_welcome.png`}
-          x="-24"
-          y="-24"
-          width="48"
-          height="48"
-          clipPath="url(#kaiSpriteClip)"
+          href={`${import.meta.env.BASE_URL}images/kai/${portraitFile}`}
+          x={-(radius - 3)}
+          y={-(radius - 3)}
+          width={(radius - 3) * 2}
+          height={(radius - 3) * 2}
           preserveAspectRatio="xMidYMin slice"
+          clipPath={`url(#${clipId})`}
         />
+        {/* Crisp White Highlight Ring */}
+        <circle cx="0" cy="0" r={radius - 3} fill="none" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.8" />
       </g>
     </g>
   );

@@ -28,7 +28,7 @@ export const BgmBottomBar: React.FC<BgmBottomBarProps> = ({ currentTab }) => {
   if (currentTab === 'lesson') return null;
 
   return (
-    <div className="fixed bottom-2.5 right-2.5 z-40 flex items-center gap-2 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full border-2 border-amber-300 shadow-lg text-slate-800 text-xs font-black select-none transition-all hover:shadow-xl">
+    <div className="fixed bottom-[68px] right-2.5 md:bottom-3 md:right-3 z-40 flex items-center gap-2 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full border-2 border-amber-300 shadow-lg text-slate-800 text-xs font-black select-none transition-all hover:shadow-xl">
       {/* Animated Music Note / Disc */}
       <button
         type="button"

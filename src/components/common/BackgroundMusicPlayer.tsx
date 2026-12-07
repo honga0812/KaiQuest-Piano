@@ -38,7 +38,7 @@ export const BackgroundMusicPlayer: React.FC<BackgroundMusicPlayerProps> = ({
 
   return (
     <div
-      className={`fixed bottom-[72px] left-2.5 md:bottom-3 md:left-3 z-40 select-none transition-all duration-300 ${className}`}
+      className={`fixed bottom-[68px] right-3 md:bottom-3 md:left-[86px] md:right-auto z-40 select-none transition-all duration-300 ${className}`}
     >
       {!isExpanded ? (
         <button

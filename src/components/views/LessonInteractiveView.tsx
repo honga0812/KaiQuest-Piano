@@ -739,6 +739,11 @@ export const LessonInteractiveView: React.FC<LessonInteractiveViewProps> = ({
             liveActiveMidiNote={liveActiveMidi}
             showFingerNumbers={true}
             notes={notes}
+            minMidi={notes.length > 0 ? Math.min(...notes.map((n) => n.midiNote)) : undefined}
+            maxMidi={notes.length > 0 ? Math.max(...notes.map((n) => n.midiNote)) : undefined}
+            targetMidiNotes={notes.map((n) => n.midiNote)}
+            expectedMidi={currentTargetNote?.midiNote}
+            showRangeControls={true}
             onKeyPress={(midiNote) => {
               setLiveActiveMidi(midiNote);
               if (currentTargetNote && midiNote === currentTargetNote.midiNote) {

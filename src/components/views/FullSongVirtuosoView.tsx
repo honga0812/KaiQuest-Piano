@@ -608,6 +608,11 @@ export const FullSongVirtuosoView: React.FC<FullSongVirtuosoViewProps> = ({
               liveActiveMidiNote={liveActiveMidi}
               showFingerNumbers={true}
               notes={currentPiece.notes}
+              minMidi={Math.min(...currentPiece.notes.map((n) => n.midiNote))}
+              maxMidi={Math.max(...currentPiece.notes.map((n) => n.midiNote))}
+              targetMidiNotes={currentPiece.notes.map((n) => n.midiNote)}
+              expectedMidi={currentTargetNote?.midiNote}
+              showRangeControls={true}
               onKeyPress={(midiNote) => {
                 setLiveActiveMidi(midiNote);
                 if (currentTargetNote && midiNote === currentTargetNote.midiNote) {

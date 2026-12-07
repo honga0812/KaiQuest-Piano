@@ -73,8 +73,9 @@ export const MusicExplorerCelebrationModal: React.FC<MusicExplorerCelebrationMod
         </button>
 
         {/* Mascot + Glowing Badge Avatar */}
-        <div className="relative mt-2 flex flex-col items-center">
-          <div className="w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-400 to-amber-500 ring-6 ring-amber-300 shadow-2xl shadow-amber-400/50 flex items-center justify-center text-6xl animate-bounce">
+        <div className="relative mt-2 flex items-center justify-center gap-3">
+          <ExplorerKaiSvg size={82} mood="celebrating" />
+          <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-400 to-amber-500 ring-4 ring-amber-300 shadow-2xl shadow-amber-400/50 flex items-center justify-center text-5xl animate-bounce">
             {MUSIC_EXPLORER_BADGE.icon}
           </div>
           <div className="absolute -bottom-3 bg-gradient-to-r from-red-600 via-amber-600 to-red-600 text-white text-xs font-black px-4 py-1 rounded-full shadow-md uppercase tracking-wider border-2 border-white">

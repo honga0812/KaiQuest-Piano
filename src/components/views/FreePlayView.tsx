@@ -256,6 +256,7 @@ export const FreePlayView: React.FC<FreePlayViewProps> = ({
           <DynamicKeyboard
             liveActiveMidiNote={liveMidi}
             showFingerNumbers={false}
+            showRangeControls={true}
             onKeyPress={(m) => {
               setLiveMidi(m);
               setTimeout(() => setLiveMidi(undefined), 200);
