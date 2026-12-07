@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface SplashIntroProps {
   onFinish: () => void;
@@ -7,6 +7,41 @@ interface SplashIntroProps {
 
 export const SplashIntro: React.FC<SplashIntroProps> = ({ onFinish, forceReplay = false }) => {
   const [fadingOut, setFadingOut] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadeIntervalRef = useRef<number | null>(null);
+
+  const fadeOutAndStopAudio = (durationMs = 180) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (fadeIntervalRef.current !== null) {
+      window.clearInterval(fadeIntervalRef.current);
+      fadeIntervalRef.current = null;
+    }
+    if (audio.paused || audio.volume <= 0.01) {
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
+
+    const startVol = audio.volume;
+    const steps = 8;
+    const stepMs = Math.max(15, Math.floor(durationMs / steps));
+    let currentStep = 0;
+
+    fadeIntervalRef.current = window.setInterval(() => {
+      currentStep += 1;
+      const nextVol = Math.max(0, startVol * (1 - currentStep / steps));
+      audio.volume = nextVol;
+      if (currentStep >= steps) {
+        if (fadeIntervalRef.current !== null) {
+          window.clearInterval(fadeIntervalRef.current);
+          fadeIntervalRef.current = null;
+        }
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }, stepMs);
+  };
 
   useEffect(() => {
     try {
@@ -15,8 +50,20 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onFinish, forceReplay 
       // ignore storage errors
     }
 
+    // Play bespoke acoustic grand piano splash chime (gracefully ignores autoplay blocks)
+    try {
+      const audio = new Audio(`${import.meta.env.BASE_URL}audio/splash_piano_chime.mp3`);
+      audio.volume = 0.78;
+      audio.preload = 'auto';
+      audioRef.current = audio;
+      audio.play().catch(() => {});
+    } catch {
+      // ignore audio construction errors
+    }
+
     const fadeTimer = window.setTimeout(() => {
       setFadingOut(true);
+      fadeOutAndStopAudio(300);
     }, 2000);
 
     const doneTimer = window.setTimeout(() => {
@@ -26,11 +73,21 @@ export const SplashIntro: React.FC<SplashIntroProps> = ({ onFinish, forceReplay 
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(doneTimer);
+      if (fadeIntervalRef.current !== null) {
+        window.clearInterval(fadeIntervalRef.current);
+        fadeIntervalRef.current = null;
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        audioRef.current = null;
+      }
     };
   }, [onFinish, forceReplay]);
 
   const handleSkip = () => {
     setFadingOut(true);
+    fadeOutAndStopAudio(160);
     window.setTimeout(onFinish, 180);
   };
 
