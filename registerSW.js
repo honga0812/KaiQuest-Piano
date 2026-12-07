@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/KaiQuest-Piano/sw.js', { scope: '/KaiQuest-Piano/' })})}

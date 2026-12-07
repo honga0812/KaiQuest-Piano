@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="wingLineA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="52%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="wingFillA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="kaiGradA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="pianoGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <filter id="glowA" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#glowA)">
+    <!-- Version A Minimalist Continuous S-Curve Grand Piano Wing -->
+    <path d="M 118 282
+             L 118 148
+             C 118 96, 174 78, 218 102
+             C 248 118, 260 156, 298 172
+             C 334 188, 388 188, 388 240
+             L 388 282"
+          fill="url(#wingFillA)" stroke="url(#wingLineA)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Petite, Minimalist KaiQuest 5-Petal Star-Flower Logo inside the Piano Wing (matching Version C's delicate size!) -->
+    <g transform="translate(186, 178) scale(0.92)">
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#6366F1" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#F472B6" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#FB923C" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#10B981" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-16" rx="8" ry="13.5" fill="#FBBF24" transform="rotate(288)"/>
+      <circle cx="0" cy="0" r="8.5" fill="#FFFDF7" stroke="#FFFFFF" stroke-width="1.5"/>
+    </g>
+
+    <!-- Single Clean Eighth Note (♪) outside the Piano Wing (like Version C — minimal & airy!) -->
+    <g transform="translate(306, 88) rotate(6)">
+      <path d="M 12,44 L 12,8 C 24,8 31,15 28,23" fill="none" stroke="#FB7185" stroke-width="5.5" stroke-linecap="round"/>
+      <ellipse cx="5" cy="46" rx="10" ry="7.4" transform="rotate(-18 5 46)" fill="#FB7185"/>
+    </g>
+    <circle cx="364" cy="144" r="4.2" fill="#FBBF24"/>
+
+    <!-- Version A Ultra-Clean Minimalist Keyboard Strip with 3 Pastel Dots -->
+    <rect x="108" y="278" width="290" height="66" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2.5"/>
+    <g stroke="#CBD5E1" stroke-width="1.5">
+      <line x1="149" y1="280" x2="149" y2="342"/>
+      <line x1="191" y1="280" x2="191" y2="342"/>
+      <line x1="232" y1="280" x2="232" y2="342"/>
+      <line x1="274" y1="280" x2="274" y2="342"/>
+      <line x1="315" y1="280" x2="315" y2="342"/>
+      <line x1="357" y1="280" x2="357" y2="342"/>
+    </g>
+    <g fill="#1E293B">
+      <rect x="139" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="181" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="264" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="305" y="278" width="19" height="37" rx="5.5"/>
+      <rect x="347" y="278" width="19" height="37" rx="5.5"/>
+    </g>
+    <circle cx="129" cy="331" r="4.2" fill="#FB7185"/>
+    <circle cx="212" cy="331" r="4.2" fill="#FBBF24"/>
+    <circle cx="295" cy="331" r="4.2" fill="#10B981"/>
+  </g>
+
+  <!-- Version A "Kaı Piano" Wordmark (dotless 'ı' + crisp golden star, clean 'o') -->
+  <g transform="translate(256, 426)" text-anchor="middle" font-family="'Fredoka','Nunito','SF Pro Rounded','Arial Rounded MT Bold',sans-serif" font-weight="800" font-size="68" letter-spacing="1.5">
+    <text x="0" y="0" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round" fill="#FFFFFF">
+      <tspan>Kaı </tspan><tspan>Piano</tspan>
+    </text>
+    <text x="0" y="0">
+      <tspan fill="url(#kaiGradA)">Kaı </tspan><tspan fill="url(#pianoGradA)">Piano</tspan>
+    </text>
+  </g>
+  <g transform="translate(193, 375)">
+    <path d="M 0,-13 L 3.8,-3.8 L 13,0 L 3.8,3.8 L 0,13 L -3.8,3.8 L -13,0 L -3.8,-3.8 Z"
+          fill="#FBBF24" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+  </g>
+</svg>
