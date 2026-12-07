@@ -1,10 +1,20 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   ShooterStage,
-  ShooterLevel,
   ShooterNoteDefinition,
-  ALL_SHOOTER_LEVELS,
 } from '../../data/staffShooterSongs';
+import {
+  ALL_80_SHOOTER_STAGES,
+  ExtendedShooterStage,
+} from '../../data/gameLibraryBridge';
+import {
+  getPieceStars,
+  getRewardsSnapshot,
+  recordGameCompletion,
+  RecordGameCompletionResult,
+  RewardsSnapshot,
+  subscribeRewards,
+} from '../../utils/musicianRewards';
 import { InputMode, PianoNoteEvent } from '../../types/piano';
 import { micAdapter } from '../../audio/microphoneAdapter';
 import { midiAdapter } from '../../audio/midiAdapter';
@@ -77,18 +87,33 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
   inputMode: initialInputMode = 'microphone',
   className = '',
 }) => {
-  // Level & Stage selection
-  const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(0);
-  const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
+  // 80-stage full library selection (50 songs + 30 chords/Hanon)
+  const [currentStage, setCurrentStage] = useState<ExtendedShooterStage>(ALL_80_SHOOTER_STAGES[0]);
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'song' | 'hanon'>('all');
+  const [ageFilter, setAgeFilter] = useState<'all' | 4 | 5 | 6 | 7>('all');
   const [isSongMenuOpen, setIsSongMenuOpen] = useState<boolean>(false);
   const [isSongDropdownOpen, setIsSongDropdownOpen] = useState<boolean>(false);
   const songDropdownRef = useRef<HTMLDivElement>(null);
 
+  // Musician Rewards & Progression state
+  const [rewardsSnapshot, setRewardsSnapshot] = useState<RewardsSnapshot>(() => getRewardsSnapshot());
+  const [lastRewardResult, setLastRewardResult] = useState<RecordGameCompletionResult | null>(null);
+  const hasRecordedCompletionRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    return subscribeRewards((snap) => setRewardsSnapshot(snap));
+  }, []);
+
+  const filteredStages = useMemo(() => {
+    return ALL_80_SHOOTER_STAGES.filter((stg) => {
+      if (categoryFilter !== 'all' && stg.sourceCategory !== categoryFilter) return false;
+      if (ageFilter !== 'all' && stg.targetAge !== ageFilter) return false;
+      return true;
+    });
+  }, [categoryFilter, ageFilter]);
+
   // Staff Magnification Scale ('standard' | 'large' | 'huge', default 'large')
   const [staffZoom, setStaffZoom] = useState<'standard' | 'large' | 'huge'>('large');
-
-  const currentLevel: ShooterLevel = ALL_SHOOTER_LEVELS[currentLevelIndex] || ALL_SHOOTER_LEVELS[0];
-  const currentStage: ShooterStage = currentLevel.stages[currentStageIndex] || currentLevel.stages[0];
 
   // Outside click listener for song dropdown
   useEffect(() => {
@@ -511,6 +536,8 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
   // Start / Restart Countdown
   const handleStartGame = () => {
     prepareStageNotes(currentStage);
+    hasRecordedCompletionRef.current = false;
+    setLastRewardResult(null);
     setScore(0);
     setCombo(0);
     setMaxCombo(0);
@@ -1266,7 +1293,7 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
     };
   }, [gameState, currentStage, travelDurationMs, getStaffNoteY, staffZoom]);
 
-  // Save High Scores (Only on successful finish with shield remaining)
+  // Save High Scores & Record Musician Rewards (Only on successful finish with shield remaining)
   useEffect(() => {
     if (gameState === 'FINISHED' && shieldHp > 0) {
       const prevBest = highScores[currentStage.id] || 0;
@@ -1279,8 +1306,23 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
           // ignore
         }
       }
+
+      if (!hasRecordedCompletionRef.current) {
+        hasRecordedCompletionRef.current = true;
+        const clampedStars: 1 | 2 | 3 = starsEarned >= 3 ? 3 : starsEarned === 2 ? 2 : 1;
+        const result = recordGameCompletion({
+          mode: 'shooter',
+          pieceId: currentStage.pieceId,
+          category: currentStage.sourceCategory,
+          stars: clampedStars,
+          score,
+          hits: destroyedCount,
+          maxCombo,
+        });
+        setLastRewardResult(result);
+      }
     }
-  }, [gameState, score, shieldHp, currentStage.id, highScores]);
+  }, [gameState, score, shieldHp, currentStage, highScores, starsEarned, destroyedCount, maxCombo]);
 
   // Keys to show on interactive bottom keyboard
   const interactiveKeys = [
@@ -1304,7 +1346,7 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
   return (
     <div className={`w-full h-[calc(100vh-44px)] md:h-screen flex flex-col bg-[#0e132b] text-[#fffbf2] select-none overflow-hidden pb-16 md:pb-0 ${className}`}>
       {/* Option B: Royal Concert Hall Top Header HUD */}
-      <header className="h-14 md:h-15 px-3 sm:px-4 md:px-5 bg-[#0e132b]/95 border-b border-[#e6c27a]/40 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-20 backdrop-blur-md">
+      <header className="relative h-14 md:h-15 px-3 sm:px-4 md:px-5 bg-[#0e132b]/95 border-b border-[#e6c27a]/40 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-50 backdrop-blur-md">
         {/* Left: Back & Compact Song/Stage Dropdown Selector (10 Songs) */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0" ref={songDropdownRef}>
           <button
@@ -1316,26 +1358,25 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
             <span className="hidden sm:inline">返回</span>
           </button>
 
-          {/* Space-Saving Quick Dropdown Selector for 10 Songs & Stages */}
+          {/* Space-Saving Quick Dropdown Selector for 80 Songs & Chords */}
           <div className="relative">
             <button
               onClick={() => setIsSongDropdownOpen((prev) => !prev)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#171e42] hover:bg-[#1f2854] border border-[#e6c27a]/50 text-[#fffbf2] transition active:scale-95 group shadow-sm shrink-0"
-              title="點選切換 10 首曲目與關卡"
+              title="點選切換 80 首全曲庫與關卡"
               aria-expanded={isSongDropdownOpen}
             >
-              <span className="text-sm sm:text-base">🎯</span>
+              <span className="text-sm sm:text-base">{currentStage.badgeIcon}</span>
               <div className="flex flex-col text-left min-w-0">
-                <span className="text-xs sm:text-sm font-black text-[#fcd34d] group-hover:text-amber-200 truncate max-w-[118px] sm:max-w-[175px] md:max-w-[220px]">
-                  第 {currentLevel.levelNumber} 首 · 《{currentLevel.songName}》
+                <span className="text-xs sm:text-sm font-black text-[#fcd34d] group-hover:text-amber-200 truncate max-w-[125px] sm:max-w-[185px] md:max-w-[235px]">
+                  {currentStage.songName}
                 </span>
                 <span className="text-[10px] text-[#e6c27a]/80 truncate flex items-center gap-1">
-                  <span>關卡 {currentStage.id}</span>
-                  {currentStageIndex === 3 && (
-                    <span className="text-[9px] px-1 py-0.2 rounded bg-amber-500/30 text-amber-200 font-bold border border-amber-400/40">
-                      加長全曲
-                    </span>
-                  )}
+                  <span>[{currentStage.targetAge}歲]</span>
+                  <span>{currentStage.sourceCategory === 'song' ? '名曲' : '和弦/哈農'}</span>
+                  <span className="text-amber-300 font-mono">
+                    {'★'.repeat(getPieceStars('shooter', currentStage.pieceId))}
+                  </span>
                   <span className={`text-[9px] transition-transform duration-200 ${isSongDropdownOpen ? 'rotate-180' : ''}`}>
                     ▼
                   </span>
@@ -1343,91 +1384,102 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
               </div>
             </button>
 
-            {/* Space-Saving Dropdown Popover */}
+            {/* Space-Saving Dropdown Popover for 80-stage Library */}
             {isSongDropdownOpen && (
-              <div className="absolute top-full left-0 mt-2 w-80 sm:w-96 bg-slate-900/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-700/80 p-3 z-50 flex flex-col gap-2.5 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute top-full left-0 mt-2 w-80 sm:w-96 bg-[#0e132b]/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-[#e6c27a]/50 p-3 z-[60] flex flex-col gap-2.5 animate-in fade-in zoom-in-95 duration-150">
                 {/* Popover Header */}
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-black text-white">
-                    <span>🗂️</span>
-                    <span>10 首名曲快速選曲</span>
+                <div className="flex items-center justify-between border-b border-[#e6c27a]/25 pb-2">
+                  <div className="flex items-center gap-1.5 text-xs font-black text-[#fcd34d]">
+                    <span>🎯</span>
+                    <span>80 首全曲庫選關 ({filteredStages.length})</span>
                   </div>
                   <button
                     onClick={() => {
                       setIsSongDropdownOpen(false);
                       setIsSongMenuOpen(true);
                     }}
-                    className="text-[11px] text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1 hover:underline"
+                    className="text-[11px] text-amber-300 hover:text-amber-200 font-bold flex items-center gap-1 hover:underline"
                   >
-                    <span>📖 詳細抽屜</span>
+                    <span>📖 全覽抽屜</span>
                   </button>
                 </div>
 
-                {/* 10 Songs Dropdown Select */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    選擇樂曲（共 10 首）
-                  </label>
-                  <select
-                    value={currentLevelIndex}
-                    onChange={(e) => {
-                      const newIdx = parseInt(e.target.value, 10);
-                      setCurrentLevelIndex(newIdx);
-                      setCurrentStageIndex(0);
-                      if (gameState === 'PLAYING') setGameState('IDLE');
-                    }}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  >
-                    {ALL_SHOOTER_LEVELS.map((lvl, idx) => (
-                      <option key={lvl.levelNumber} value={idx}>
-                        第 {lvl.levelNumber} 首 · 《{lvl.songName}》 ({lvl.composer})
-                      </option>
-                    ))}
-                  </select>
+                {/* Category Filter Pills */}
+                <div className="grid grid-cols-3 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-[11px] font-black">
+                  {([
+                    { id: 'all', label: '全部 (80)' },
+                    { id: 'song', label: '🎵 名曲 (50)' },
+                    { id: 'hanon', label: '🎹 哈農 (30)' },
+                  ] as const).map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat.id)}
+                      className={`py-1 rounded-lg transition ${
+                        categoryFilter === cat.id
+                          ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
                 </div>
 
-                {/* 4 Stages Quick Grid */}
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                    <span>選擇關卡（共 4 關）</span>
-                    <span className="text-amber-400 font-mono text-[10px]">第 4 關為加長全曲 👑</span>
-                  </span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {currentLevel.stages.map((stg, sIdx) => {
-                      const isSelected = sIdx === currentStageIndex;
-                      const isStage4 = sIdx === 3;
-                      return (
-                        <button
-                          key={stg.id}
-                          onClick={() => {
-                            setCurrentStageIndex(sIdx);
-                            if (gameState === 'PLAYING') setGameState('IDLE');
-                            setIsSongDropdownOpen(false);
-                          }}
-                          className={`p-2 rounded-xl border text-left transition flex items-center gap-2 ${
-                            isSelected
-                              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-400 text-white shadow-sm font-bold'
-                              : 'bg-slate-800/70 hover:bg-slate-800 border-slate-700/60 text-slate-300 hover:text-white'
-                          }`}
-                        >
+                {/* Age Filter Pills */}
+                <div className="grid grid-cols-5 gap-1 text-[10px] font-black">
+                  {(['all', 4, 5, 6, 7] as const).map((ag) => (
+                    <button
+                      key={ag}
+                      type="button"
+                      onClick={() => setAgeFilter(ag)}
+                      className={`py-1 rounded-lg border transition ${
+                        ageFilter === ag
+                          ? 'bg-blue-600 border-blue-400 text-white'
+                          : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {ag === 'all' ? '全部' : `${ag}歲`}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Scrollable 80-stage Quick List */}
+                <div className="max-h-64 overflow-y-auto flex flex-col gap-1.5 pr-0.5 scrollbar-thin">
+                  {filteredStages.map((stg) => {
+                    const isSelected = stg.id === currentStage.id;
+                    const stars = getPieceStars('shooter', stg.pieceId);
+                    return (
+                      <button
+                        key={stg.id}
+                        type="button"
+                        onClick={() => {
+                          setCurrentStage(stg);
+                          if (gameState === 'PLAYING') setGameState('IDLE');
+                          setIsSongDropdownOpen(false);
+                        }}
+                        className={`p-2 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-blue-700/80 to-indigo-700/80 border-[#fcd34d] text-white shadow-sm'
+                            : 'bg-slate-800/70 hover:bg-slate-800 border-slate-700/60 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
                           <span className="text-base shrink-0">{stg.badgeIcon}</span>
                           <div className="flex flex-col min-w-0">
-                            <div className="flex items-center gap-1">
-                              <span className="text-xs font-bold truncate">關卡 {stg.id}</span>
-                              {isStage4 && (
-                                <span className="text-[8px] px-1 py-0.2 rounded bg-amber-500/30 text-amber-300 font-bold whitespace-nowrap">
-                                  加長
-                                </span>
-                              )}
-                            </div>
+                            <span className="text-xs font-bold truncate">{stg.songName}</span>
                             <span className="text-[10px] text-slate-400 truncate">
-                              {stg.bpm} BPM · {stg.clefsUsed.length === 2 ? '雙手' : '右手'}
+                              [{stg.targetAge}歲] {stg.bpm} BPM · {stg.clefsUsed.length === 2 ? '雙手' : '單手'}
                             </span>
                           </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                        </div>
+                        <span className="text-[11px] font-mono text-amber-400 shrink-0">
+                          {'★'.repeat(stars)}
+                          <span className="text-slate-600">{'★'.repeat(3 - stars)}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1531,9 +1583,9 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
 
       {/* Main Game Screen - Full Width for Grand Staff */}
       <div className="flex-1 flex flex-col relative min-h-0 overflow-hidden">
-        {/* Collapsible Slide-over Drawer for 10 Songs & Stages */}
+        {/* Collapsible Slide-over Drawer for 80 Songs & Stages */}
         {isSongMenuOpen && (
-          <div className="fixed inset-0 z-50 flex">
+          <div className="fixed inset-0 z-[70] flex">
             {/* Backdrop */}
             <div
               className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm transition-opacity"
@@ -1547,8 +1599,8 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
                 <div className="flex items-center gap-2">
                   <span className="text-xl">🎯</span>
                   <div>
-                    <h3 className="text-sm font-black text-[#fcd34d]">10 首經典曲目與闖關選單</h3>
-                    <p className="text-[10px] text-[#fffbf2]/70">點選曲目與關卡立即開始</p>
+                    <h3 className="text-sm font-black text-[#fcd34d]">80 首全曲庫射擊關卡</h3>
+                    <p className="text-[10px] text-[#fffbf2]/70">50 首名曲 ＋ 30 首和弦與哈農</p>
                   </div>
                 </div>
                 <button
@@ -1597,94 +1649,80 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
                 </button>
               </div>
 
-              {/* 10 Songs Grid */}
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  選擇曲目（共 10 首）
-                </span>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {ALL_SHOOTER_LEVELS.map((lvl, idx) => (
+              {/* Category & Age Filter Pills in Drawer */}
+              <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-3 gap-1 bg-[#0e132b]/80 p-1 rounded-xl border border-[#e6c27a]/30 text-[11px] font-black">
+                  {([
+                    { id: 'all', label: '全部 (80)' },
+                    { id: 'song', label: '🎵 名曲 (50)' },
+                    { id: 'hanon', label: '🎹 哈農 (30)' },
+                  ] as const).map((cat) => (
                     <button
-                      key={lvl.levelNumber}
-                      onClick={() => {
-                        setCurrentLevelIndex(idx);
-                        setCurrentStageIndex(0);
-                        if (gameState === 'PLAYING') setGameState('IDLE');
-                      }}
-                      className={`p-2 rounded-xl border text-left transition flex items-center gap-2 ${
-                        currentLevelIndex === idx
-                          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-400 text-white shadow-md font-black'
-                          : 'bg-slate-800/50 hover:bg-slate-800 border-slate-700/60 text-slate-300'
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat.id)}
+                      className={`py-1.5 rounded-lg transition ${
+                        categoryFilter === cat.id
+                          ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                          : 'text-[#fffbf2]/75 hover:text-white'
                       }`}
                     >
-                      <span className="text-xs font-mono font-bold text-amber-300 w-4 shrink-0">
-                        {lvl.levelNumber}.
-                      </span>
-                      <span className="text-xs font-bold truncate">{lvl.songName}</span>
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-5 gap-1 text-[11px] font-black">
+                  {(['all', 4, 5, 6, 7] as const).map((ag) => (
+                    <button
+                      key={ag}
+                      type="button"
+                      onClick={() => setAgeFilter(ag)}
+                      className={`py-1 rounded-lg border transition ${
+                        ageFilter === ag
+                          ? 'bg-blue-600 border-blue-400 text-white'
+                          : 'bg-[#0e132b]/70 border-[#e6c27a]/25 text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {ag === 'all' ? '全部' : `${ag}歲`}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Current Song Title & High Score */}
-              <div className="flex items-center justify-between bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-amber-300">
-                    第 {currentLevel.levelNumber} 首：《{currentLevel.songName}》
-                  </span>
-                  <span className="text-[10px] text-slate-400">{currentLevel.composer}</span>
-                </div>
-                <span className="text-xs text-amber-400 font-mono">
-                  最佳: {(highScores[currentStage.id] || 0).toLocaleString()}
-                </span>
-              </div>
-
-              {/* 4 Stages List (Stage 4 highlighted as 加長全曲大滿貫) */}
-              <div className="flex flex-col gap-2">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  關卡選擇（第 1 至 4 關）
-                </span>
-                {currentLevel.stages.map((stg, sIdx) => {
-                  const isSelected = sIdx === currentStageIndex;
-                  const best = highScores[stg.id];
-                  const isStage4 = sIdx === 3;
+              {/* 80 Stages List */}
+              <div className="flex-1 min-h-[240px] overflow-y-auto flex flex-col gap-2 pr-0.5 scrollbar-thin">
+                {filteredStages.map((stg) => {
+                  const isSelected = stg.id === currentStage.id;
+                  const stars = getPieceStars('shooter', stg.pieceId);
                   return (
                     <button
                       key={stg.id}
                       onClick={() => {
-                        setCurrentStageIndex(sIdx);
+                        setCurrentStage(stg);
                         if (gameState === 'PLAYING') setGameState('IDLE');
-                        setIsSongMenuOpen(false); // Close drawer upon selection!
+                        setIsSongMenuOpen(false);
                       }}
-                      className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 ${
+                      className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-2.5 shrink-0 ${
                         isSelected
-                          ? 'bg-gradient-to-r from-indigo-900/60 to-blue-900/60 border-indigo-500 shadow-md ring-1 ring-indigo-500/40'
+                          ? 'bg-gradient-to-r from-indigo-900/70 to-blue-900/70 border-[#fcd34d] shadow-md ring-1 ring-amber-400/40'
                           : 'bg-slate-800/40 hover:bg-slate-800/80 border-slate-700/60 text-slate-300'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="text-2xl shrink-0">{stg.badgeIcon}</span>
+                        <span className="text-xl shrink-0">{stg.badgeIcon}</span>
                         <div className="flex flex-col min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold text-white truncate">
-                              {stg.title}
-                            </span>
-                            {isStage4 && (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold whitespace-nowrap">
-                                加長全曲
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-[11px] text-slate-400 truncate">
-                            {stg.clefsUsed.length === 2 ? '雙手大譜表' : '右手高音譜'} · {stg.bpm} BPM
+                          <span className="text-xs sm:text-sm font-bold text-white truncate">
+                            {stg.songName}
+                          </span>
+                          <span className="text-[10px] text-slate-400 truncate">
+                            [{stg.targetAge}歲] {stg.sourceCategory === 'song' ? '名曲金曲' : '和弦與哈農'} · {stg.bpm} BPM
                           </span>
                         </div>
                       </div>
-                      {best !== undefined && (
-                        <span className="text-[10px] font-mono text-amber-400 bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0">
-                          ★ {best}
-                        </span>
-                      )}
+                      <span className="text-xs font-mono text-amber-400 shrink-0">
+                        {'★'.repeat(stars)}
+                        <span className="text-slate-600">{'★'.repeat(3 - stars)}</span>
+                      </span>
                     </button>
                   );
                 })}
@@ -1800,7 +1838,7 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
                   onClick={() => setIsSongMenuOpen(true)}
                   className="lg:hidden w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-[#171e42] text-[#e6c27a] border border-[#e6c27a]/40 text-xs font-black active:scale-95"
                 >
-                  🗂️ 切換 10 首名曲與關卡
+                  🗂️ 切換 80 首全曲庫與關卡
                 </button>
               </div>
             </div>
@@ -1890,6 +1928,44 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
                   </div>
                 </div>
 
+                {/* Little Musician XP & Newly Unlocked Trophies Reward Card */}
+                {lastRewardResult && (
+                  <div className="w-full bg-gradient-to-br from-amber-950/60 via-slate-900 to-indigo-950/60 border border-[#e6c27a]/60 rounded-2xl p-3.5 mb-4 flex flex-col gap-2 text-left">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-[#fcd34d] flex items-center gap-1.5">
+                        <span>{rewardsSnapshot.currentRank.icon}</span>
+                        <span>Lv.{rewardsSnapshot.currentRank.level} {rewardsSnapshot.currentRank.title}</span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono font-black text-[11px]">
+                        +{lastRewardResult.xpGained} XP ✨
+                      </span>
+                    </div>
+                    {lastRewardResult.leveledUp && (
+                      <div className="text-xs font-black text-emerald-300 animate-pulse">
+                        🎉 恭喜晉升全新頭銜：{lastRewardResult.newRank.icon} {lastRewardResult.newRank.title}！
+                      </div>
+                    )}
+                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-[#e6c27a]/30">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#fcd34d] to-[#f59e0b] transition-all duration-500"
+                        style={{ width: `${rewardsSnapshot.rankProgressPercent}%` }}
+                      />
+                    </div>
+                    {lastRewardResult.newlyUnlockedTrophies.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {lastRewardResult.newlyUnlockedTrophies.map((t) => (
+                          <span
+                            key={t.id}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400 text-amber-200 text-[11px] font-black"
+                          >
+                            <span>🏆 新解鎖：{t.icon} {t.title}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex items-center gap-3 w-full">
                   <button
@@ -1900,12 +1976,10 @@ export const StaffShooterView: React.FC<StaffShooterViewProps> = ({
                   </button>
                   <button
                     onClick={() => {
-                      if (currentStageIndex + 1 < currentLevel.stages.length) {
-                        setCurrentStageIndex((s) => s + 1);
-                      } else if (currentLevelIndex + 1 < ALL_SHOOTER_LEVELS.length) {
-                        setCurrentLevelIndex((l) => l + 1);
-                        setCurrentStageIndex(0);
-                      }
+                      const list = filteredStages.length > 0 ? filteredStages : ALL_80_SHOOTER_STAGES;
+                      const curIdx = list.findIndex((s) => s.id === currentStage.id);
+                      const nextStage = list[(curIdx + 1) % list.length];
+                      if (nextStage) setCurrentStage(nextStage);
                       setGameState('IDLE');
                     }}
                     className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl font-black text-sm shadow-md transition active:scale-95"

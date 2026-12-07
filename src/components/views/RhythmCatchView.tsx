@@ -1,9 +1,20 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   RhythmCatchTrack,
   RhythmCatchNote,
-  RHYTHM_CATCH_TRACKS,
 } from '../../data/rhythmCatchSongs';
+import {
+  ALL_80_RHYTHM_TRACKS,
+  ExtendedRhythmTrack,
+} from '../../data/gameLibraryBridge';
+import {
+  getPieceStars,
+  getRewardsSnapshot,
+  recordGameCompletion,
+  RecordGameCompletionResult,
+  RewardsSnapshot,
+  subscribeRewards,
+} from '../../utils/musicianRewards';
 import { InputMode, PianoNoteEvent } from '../../types/piano';
 import { micAdapter } from '../../audio/microphoneAdapter';
 import { midiAdapter } from '../../audio/midiAdapter';
@@ -70,12 +81,31 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
   inputMode: initialInputMode = 'microphone',
   className = '',
 }) => {
-  // Track & Playback state
-  const [selectedTrack, setSelectedTrack] = useState<RhythmCatchTrack>(RHYTHM_CATCH_TRACKS[0]);
+  // Track & Playback state (80-track full library: 50 songs + 30 chords/Hanon)
+  const [selectedTrack, setSelectedTrack] = useState<ExtendedRhythmTrack>(ALL_80_RHYTHM_TRACKS[0]);
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'song' | 'hanon'>('all');
+  const [ageFilter, setAgeFilter] = useState<'all' | 4 | 5 | 6 | 7>('all');
   const [speedMultiplier, setSpeedMultiplier] = useState<number>(1.0);
   const [activeInputMode, setActiveInputMode] = useState<InputMode | 'keyboard'>(initialInputMode);
   const [isMetronomeEnabled, setIsMetronomeEnabled] = useState<boolean>(true);
   const [isTrackSheetOpen, setIsTrackSheetOpen] = useState<boolean>(false);
+
+  // Musician Rewards & Progression state
+  const [rewardsSnapshot, setRewardsSnapshot] = useState<RewardsSnapshot>(() => getRewardsSnapshot());
+  const [lastRewardResult, setLastRewardResult] = useState<RecordGameCompletionResult | null>(null);
+  const hasRecordedCompletionRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    return subscribeRewards((snap) => setRewardsSnapshot(snap));
+  }, []);
+
+  const filteredTracks = useMemo(() => {
+    return ALL_80_RHYTHM_TRACKS.filter((t) => {
+      if (categoryFilter !== 'all' && t.sourceCategory !== categoryFilter) return false;
+      if (ageFilter !== 'all' && t.targetAge !== ageFilter) return false;
+      return true;
+    });
+  }, [categoryFilter, ageFilter]);
 
   // Game Engine State
   const [gameState, setGameState] = useState<'IDLE' | 'COUNTDOWN' | 'PLAYING' | 'PAUSED' | 'FINISHED'>('IDLE');
@@ -433,6 +463,8 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
   // Start / Restart Countdown
   const handleStartGame = () => {
     prepareTrackNotes(selectedTrack, speedMultiplier);
+    hasRecordedCompletionRef.current = false;
+    setLastRewardResult(null);
     setScore(0);
     setCombo(0);
     setMaxCombo(0);
@@ -770,7 +802,7 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
     };
   }, [gameState, selectedTrack, speedMultiplier, isMetronomeEnabled, recordJudgment]);
 
-  // Save High Score on Finished
+  // Save High Score & Record Musician Rewards on Finished
   useEffect(() => {
     if (gameState === 'FINISHED') {
       const prevBest = highScores[selectedTrack.id] || 0;
@@ -783,8 +815,25 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
           // ignore
         }
       }
+
+      if (!hasRecordedCompletionRef.current) {
+        hasRecordedCompletionRef.current = true;
+        const hits = judgmentsCount.PERFECT + judgmentsCount.GREAT + judgmentsCount.GOOD;
+        const acc = selectedTrack.notes.length > 0 ? Math.round((hits / selectedTrack.notes.length) * 100) : 0;
+        const stars: 1 | 2 | 3 = acc >= 90 ? 3 : acc >= 70 ? 2 : 1;
+        const result = recordGameCompletion({
+          mode: 'rhythm',
+          pieceId: selectedTrack.pieceId,
+          category: selectedTrack.sourceCategory,
+          stars,
+          score,
+          hits,
+          maxCombo,
+        });
+        setLastRewardResult(result);
+      }
     }
-  }, [gameState, score, selectedTrack.id, highScores]);
+  }, [gameState, score, selectedTrack, highScores, judgmentsCount, maxCombo]);
 
   // Calculate Accuracy Percentage
   const totalNotes = selectedTrack.notes.length;
@@ -943,21 +992,61 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
       {/* Main View Area */}
       <div className="flex-1 flex flex-col md:flex-row relative min-h-0 overflow-hidden">
         {/* Left Side: Track Selection & Settings Drawer (iPad/Desktop) */}
-        <aside className="hidden md:flex md:w-72 lg:w-80 bg-slate-900/60 border-r border-slate-800 p-3 sm:p-4 flex-col gap-3 shrink-0 overflow-y-auto z-10">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              精選曲目清單
+        <aside className="hidden md:flex md:w-76 lg:w-84 bg-slate-900/60 border-r border-slate-800 p-3 flex-col gap-2.5 shrink-0 overflow-hidden z-10">
+          <div className="flex items-center justify-between shrink-0">
+            <span className="text-xs font-black text-[#fcd34d] uppercase tracking-wider">
+              🎵 80 首全曲庫 ({filteredTracks.length})
             </span>
-            <span className="text-xs text-amber-400 font-mono">
-              最佳: {(highScores[selectedTrack.id] || 0).toLocaleString()}
+            <span className="text-[11px] text-amber-300 font-mono font-bold">
+              {rewardsSnapshot.currentRank.icon} Lv.{rewardsSnapshot.currentRank.level}
             </span>
           </div>
 
-          {/* Track Cards */}
-          <div className="flex flex-col gap-2">
-            {RHYTHM_CATCH_TRACKS.map((track) => {
+          {/* Category Filter Pills: 全部(80) / 名曲金曲(50) / 和弦與哈農(30) */}
+          <div className="grid grid-cols-3 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-[10px] font-black shrink-0">
+            {([
+              { id: 'all', label: '全部 (80)' },
+              { id: 'song', label: '🎵 名曲 (50)' },
+              { id: 'hanon', label: '🎹 哈農 (30)' },
+            ] as const).map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategoryFilter(cat.id)}
+                className={`py-1 px-1 rounded-lg transition truncate ${
+                  categoryFilter === cat.id
+                    ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Age Filter Pills: 全部 / 4歲 / 5歲 / 6歲 / 7歲 */}
+          <div className="grid grid-cols-5 gap-1 text-[10px] font-black shrink-0">
+            {(['all', 4, 5, 6, 7] as const).map((ag) => (
+              <button
+                key={ag}
+                type="button"
+                onClick={() => setAgeFilter(ag)}
+                className={`py-1 rounded-lg border transition ${
+                  ageFilter === ag
+                    ? 'bg-blue-600 border-blue-400 text-white'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                {ag === 'all' ? '全部' : `${ag}歲`}
+              </button>
+            ))}
+          </div>
+
+          {/* Track Cards (Scrollable 80-track list) */}
+          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-1.5 pr-0.5 scrollbar-thin">
+            {filteredTracks.map((track) => {
               const isSelected = track.id === selectedTrack.id;
-              const trackBest = highScores[track.id];
+              const stars = getPieceStars('rhythm', track.pieceId);
               return (
                 <button
                   key={track.id}
@@ -965,28 +1054,29 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
                     if (gameState === 'PLAYING') setGameState('IDLE');
                     setSelectedTrack(track);
                   }}
-                  className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 ${
+                  className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 shrink-0 ${
                     isSelected
-                      ? 'bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border-blue-500 shadow-md ring-1 ring-blue-500/30'
+                      ? 'bg-gradient-to-r from-blue-900/50 to-indigo-900/50 border-[#fcd34d] shadow-md ring-1 ring-amber-400/30'
                       : 'bg-slate-800/40 hover:bg-slate-800/80 border-slate-700/60 text-slate-300'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-2xl shrink-0">{track.badgeIcon}</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-lg shrink-0">{track.badgeIcon}</span>
                     <div className="flex flex-col min-w-0">
-                      <span className="text-sm font-bold text-white truncate">
+                      <span className="text-xs font-bold text-white truncate">
                         {track.title}
                       </span>
-                      <span className="text-[11px] text-slate-400 truncate">
-                        {track.mentorName} · {track.difficulty.toUpperCase()}
+                      <span className="text-[10px] text-slate-400 truncate">
+                        [{track.targetAge}歲] {track.sourceCategory === 'song' ? '名曲' : '和弦/哈農'} · {track.bpm} BPM
                       </span>
                     </div>
                   </div>
-                  {trackBest !== undefined && (
-                    <span className="text-[10px] font-mono text-amber-400 bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0">
-                      ★ {trackBest}
+                  <div className="flex flex-col items-end shrink-0">
+                    <span className="text-[11px] font-mono tracking-tighter text-amber-400">
+                      {'★'.repeat(stars)}
+                      <span className="text-slate-600">{'★'.repeat(3 - stars)}</span>
                     </span>
-                  )}
+                  </div>
                 </button>
               );
             })}
@@ -1306,6 +1396,44 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
                   </div>
                 </div>
 
+                {/* Little Musician XP & Newly Unlocked Trophies Reward Card */}
+                {lastRewardResult && (
+                  <div className="w-full bg-gradient-to-br from-amber-950/60 via-slate-900 to-indigo-950/60 border border-[#e6c27a]/60 rounded-2xl p-3.5 mb-4 flex flex-col gap-2 text-left">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-[#fcd34d] flex items-center gap-1.5">
+                        <span>{rewardsSnapshot.currentRank.icon}</span>
+                        <span>Lv.{rewardsSnapshot.currentRank.level} {rewardsSnapshot.currentRank.title}</span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono font-black text-[11px]">
+                        +{lastRewardResult.xpGained} XP ✨
+                      </span>
+                    </div>
+                    {lastRewardResult.leveledUp && (
+                      <div className="text-xs font-black text-emerald-300 animate-pulse">
+                        🎉 恭喜晉升全新頭銜：{lastRewardResult.newRank.icon} {lastRewardResult.newRank.title}！
+                      </div>
+                    )}
+                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-[#e6c27a]/30">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#fcd34d] to-[#f59e0b] transition-all duration-500"
+                        style={{ width: `${rewardsSnapshot.rankProgressPercent}%` }}
+                      />
+                    </div>
+                    {lastRewardResult.newlyUnlockedTrophies.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {lastRewardResult.newlyUnlockedTrophies.map((t) => (
+                          <span
+                            key={t.id}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400 text-amber-200 text-[11px] font-black"
+                          >
+                            <span>🏆 新解鎖：{t.icon} {t.title}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex items-center gap-3 w-full">
                   <button
@@ -1316,8 +1444,9 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
                   </button>
                   <button
                     onClick={() => {
-                      const curIndex = RHYTHM_CATCH_TRACKS.findIndex((t) => t.id === selectedTrack.id);
-                      const nextTrack = RHYTHM_CATCH_TRACKS[(curIndex + 1) % RHYTHM_CATCH_TRACKS.length];
+                      const list = filteredTracks.length > 0 ? filteredTracks : ALL_80_RHYTHM_TRACKS;
+                      const curIndex = list.findIndex((t) => t.id === selectedTrack.id);
+                      const nextTrack = list[(curIndex + 1) % list.length];
                       setSelectedTrack(nextTrack);
                       setGameState('IDLE');
                     }}
@@ -1405,10 +1534,49 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
                 ))}
               </div>
 
-              {/* Track List */}
+              {/* Category & Age Filters inside Mobile Sheet */}
+              <div className="grid grid-cols-3 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-[11px] font-black">
+                {([
+                  { id: 'all', label: '全部 (80)' },
+                  { id: 'song', label: '🎵 名曲 (50)' },
+                  { id: 'hanon', label: '🎹 哈農 (30)' },
+                ] as const).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat.id)}
+                    className={`py-1.5 rounded-lg ${
+                      categoryFilter === cat.id
+                        ? 'bg-gradient-to-b from-[#fcd34d] to-[#d97706] text-[#0e132b]'
+                        : 'text-slate-300'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-5 gap-1 text-[11px] font-black">
+                {(['all', 4, 5, 6, 7] as const).map((ag) => (
+                  <button
+                    key={ag}
+                    type="button"
+                    onClick={() => setAgeFilter(ag)}
+                    className={`py-1 rounded-lg border ${
+                      ageFilter === ag
+                        ? 'bg-blue-600 border-blue-400 text-white'
+                        : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {ag === 'all' ? '全部' : `${ag}歲`}
+                  </button>
+                ))}
+              </div>
+
+              {/* Track List (80 tracks) */}
               <div className="flex flex-col gap-2">
-                {RHYTHM_CATCH_TRACKS.map((track) => {
+                {filteredTracks.map((track) => {
                   const isSelected = track.id === selectedTrack.id;
+                  const stars = getPieceStars('rhythm', track.pieceId);
                   return (
                     <button
                       key={track.id}
@@ -1433,15 +1601,18 @@ export const RhythmCatchView: React.FC<RhythmCatchViewProps> = ({
                               isSelected ? 'text-[#0e132b]/80' : 'text-slate-400'
                             }`}
                           >
-                            {track.mentorName} · {track.bpm} BPM
+                            [{track.targetAge}歲] {track.sourceCategory === 'song' ? '名曲' : '和弦/哈農'} · {track.bpm} BPM
                           </div>
                         </div>
                       </div>
-                      {highScores[track.id] !== undefined && (
-                        <span className="text-[11px] font-mono font-black shrink-0">
-                          ★ {highScores[track.id]}
-                        </span>
-                      )}
+                      <span
+                        className={`text-xs font-mono font-black shrink-0 ${
+                          isSelected ? 'text-[#0e132b]' : 'text-amber-400'
+                        }`}
+                      >
+                        {'★'.repeat(stars)}
+                        <span className="opacity-35">{'★'.repeat(3 - stars)}</span>
+                      </span>
                     </button>
                   );
                 })}

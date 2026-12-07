@@ -9,6 +9,7 @@ import { WeeklyLearningPlan } from './WeeklyLearningPlan';
 import { pianoSynth } from '../../audio/pianoSynthesizer';
 import { speechGuide } from '../../utils/speechGuide';
 import { HomeMetronomeWidget } from '../common/HomeMetronomeWidget';
+import { DailyMusicianQuestBar } from '../common/DailyMusicianQuestBar';
 
 interface CourseMapViewProps {
   progress: UserProgress;
@@ -360,7 +361,12 @@ export const CourseMapView: React.FC<CourseMapViewProps> = ({
       </div>
 
       {/* Main Content Container */}
-      <div className={`mx-auto flex w-full flex-col ${isViewingMainMap ? 'flex-1 px-2.5 pt-2 md:px-3 md:pt-2.5 max-w-[1440px]' : 'max-w-7xl gap-3 px-3 pt-3 md:px-5'}`}>
+      <div className={`mx-auto flex w-full flex-col ${isViewingMainMap ? 'flex-1 px-2.5 pt-1.5 gap-1.5 md:px-3 md:pt-2 max-w-[1440px]' : 'max-w-7xl gap-3 px-3 pt-3 md:px-5'}`}>
+        {/* Compact Little Musician Daily Quest Motivation Strip */}
+        <DailyMusicianQuestBar
+          onOpenRhythm={onOpenRhythm}
+          onOpenShooter={onOpenShooter}
+        />
       {/* ========================================================================= */}
       {/* Tab 1: 冒險關卡地圖 (Adventure Lessons) - 預設全幅顯示生動卡通島地圖！      */}
       {/* ========================================================================= */}

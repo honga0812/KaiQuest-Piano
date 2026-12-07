@@ -6,6 +6,13 @@ import { exportProgressToJson } from '../../utils/storage';
 import { pianoSynth } from '../../audio/pianoSynthesizer';
 import { ExplorerKaiSvg, EliLionSvg, KabutoBeetleSvg } from '../mascot/AnimalFriends';
 import { formatLocalDate, QUALIFIED_PRACTICE_SECONDS } from '../../utils/checkInStorage';
+import {
+  claimDailyChest,
+  getRewardsSnapshot,
+  MUSICIAN_RANKS,
+  RewardsSnapshot,
+  subscribeRewards,
+} from '../../utils/musicianRewards';
 
 interface BadgesViewProps {
   progress: UserProgress;
@@ -28,6 +35,26 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
   const [viewMode, setViewMode] = useState<'carousel' | 'grid'>('carousel');
 
   const [poppingBadgeId, setPoppingBadgeId] = useState<string | null>(null);
+  const [rewards, setRewards] = useState<RewardsSnapshot>(() => getRewardsSnapshot());
+  const [chestFeedback, setChestFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsub = subscribeRewards((snap) => setRewards(snap));
+    return unsub;
+  }, []);
+
+  const handleClaimDailyChest = () => {
+    const result = claimDailyChest();
+    if (result.claimed) {
+      triggerFireworks(true);
+      setChestFeedback(
+        `🎁 每日音樂寶箱已開啟！獲得 +${result.xpGained} XP · 連勝 ${result.streakDays} 天！${
+          result.leveledUp ? ` 🎉 升級為 ${result.newRank.icon} Lv.${result.newRank.level} ${result.newRank.title}！` : ''
+        }`
+      );
+      window.setTimeout(() => setChestFeedback(null), 5000);
+    }
+  };
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const prevBadgeCountRef = useRef<number | null>(null);
@@ -144,8 +171,8 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
         {/* Left: Title + Compact Stats Pills */}
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-display text-sm sm:text-base font-black text-[#fcd34d] flex items-center gap-1.5 whitespace-nowrap">
-            <span>🏆</span>
-            <span>榮譽徽章殿堂</span>
+            <span>👑</span>
+            <span>小小音樂家養成與榮譽獎盃殿堂</span>
           </span>
           <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-black">
             <span className="px-2 py-0.5 rounded-lg bg-[#171e42] border border-[#e6c27a]/35 text-[#fcd34d]">
@@ -197,6 +224,302 @@ export const BadgesView: React.FC<BadgesViewProps> = ({
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 pt-3 md:px-5 md:pt-4">
+      {/* ========================================================================= */}
+      {/* 1. Little Musician Hero Card (小小音樂家養成主卡 + 80首雙遊戲集星總覽)      */}
+      {/* ========================================================================= */}
+      <section className="rounded-3xl bg-gradient-to-br from-[#171e42] via-[#12183a] to-[#0e132b] border-2 border-[#e6c27a]/60 p-4 md:p-6 shadow-2xl text-[#fffbf2] text-left">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-5">
+          {/* Left: 3D Kai + Rank + XP Progress */}
+          <div className="flex items-center gap-4 w-full lg:w-auto">
+            <div className="relative shrink-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-br from-[#fde68a] via-[#e6c27a] to-[#d97706] shadow-[0_0_28px_rgba(245,158,11,0.45)]">
+                <img
+                  src={`${import.meta.env.BASE_URL}images/kai/kai_repertoire.png`}
+                  alt="小小音樂家 Kai"
+                  className="w-full h-full rounded-full object-cover object-top bg-[#0e132b]"
+                  draggable={false}
+                />
+              </div>
+              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-300 to-orange-500 text-[#0e132b] text-[10px] font-black whitespace-nowrap border border-white shadow">
+                Lv.{rewards.currentRank.level}
+              </span>
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xl sm:text-2xl font-black text-[#fde68a] flex items-center gap-1.5">
+                  <span>{rewards.currentRank.icon}</span>
+                  <span>{rewards.currentRank.title}</span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/50 text-orange-200 text-xs font-black">
+                  🔥 連續 {Math.max(rewards.streakDays, currentStreak)} 天
+                </span>
+              </div>
+
+              {/* Glowing XP Bar */}
+              <div className="mt-2.5 max-w-md">
+                <div className="flex items-center justify-between text-xs font-bold mb-1">
+                  <span className="text-[#fde68a] font-mono font-black">
+                    ✨ 成長音符 {rewards.totalXp} XP
+                  </span>
+                  <span className="text-[#fffbf2]/75">
+                    {rewards.nextRank
+                      ? `距 Lv.${rewards.nextRank.level} ${rewards.nextRank.title} 還差 ${rewards.xpToNextRank} XP`
+                      : '👑 已達成最高皇家音樂家！'}
+                  </span>
+                </div>
+                <div className="w-full h-3 rounded-full bg-[#090d1f] border border-[#e6c27a]/35 p-0.5 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#fcd34d] via-[#f59e0b] to-[#10b981] transition-all duration-500 shadow-[0_0_12px_rgba(251,191,36,0.65)]"
+                    style={{ width: `${Math.max(5, rewards.rankProgressPercent)}%` }}
+                  />
+                </div>
+                {/* 6 Rank Milestones Mini Pills */}
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {MUSICIAN_RANKS.map((r) => {
+                    const reached = rewards.currentRank.level >= r.level;
+                    return (
+                      <span
+                        key={r.level}
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                          reached
+                            ? 'bg-[#e6c27a]/20 border-[#e6c27a]/60 text-[#fde68a]'
+                            : 'bg-white/5 border-white/10 text-white/40'
+                        }`}
+                      >
+                        {r.icon} Lv.{r.level}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: 80-Song Dual-Game Star Collection Progress */}
+          <div className="grid grid-cols-2 gap-3 w-full lg:w-auto lg:min-w-[340px]">
+            <div className="rounded-2xl bg-[#0e132b]/85 border border-[#e6c27a]/35 p-3">
+              <div className="text-xs font-black text-[#fde68a] flex items-center justify-between">
+                <span>⚡ 節奏捕捉</span>
+                <span className="font-mono">{rewards.rhythmClearedCount}/80 首</span>
+              </div>
+              <div className="mt-1.5 text-lg font-mono font-black text-white">
+                ⭐ {rewards.rhythmStarsTotal} <span className="text-xs text-white/55">/ 240</span>
+              </div>
+              <div className="mt-1.5 h-2 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all"
+                  style={{ width: `${Math.min(100, Math.round((rewards.rhythmStarsTotal / 240) * 100))}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#0e132b]/85 border border-[#e6c27a]/35 p-3">
+              <div className="text-xs font-black text-[#fde68a] flex items-center justify-between">
+                <span>🎯 音符射擊</span>
+                <span className="font-mono">{rewards.shooterClearedCount}/80 關</span>
+              </div>
+              <div className="mt-1.5 text-lg font-mono font-black text-white">
+                ⭐ {rewards.shooterStarsTotal} <span className="text-xs text-white/55">/ 240</span>
+              </div>
+              <div className="mt-1.5 h-2 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-pink-400 to-amber-400 transition-all"
+                  style={{ width: `${Math.min(100, Math.round((rewards.shooterStarsTotal / 240) * 100))}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 2. Daily 3 Practice Quests + Daily Music Chest (今日三大任務與音樂寶箱)     */}
+      {/* ========================================================================= */}
+      <section className="ivory-card rounded-3xl p-4 md:p-5 border-2 border-[#e6c27a] shadow-md text-left space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base md:text-lg font-black text-amber-950 flex items-center gap-2">
+              <span>📋</span>
+              <span>今日練琴三大任務 & 🎁 每日音樂寶箱</span>
+            </h2>
+            <p className="text-xs font-bold text-slate-600">
+              每天完成 3 項趣味小任務，即可開啟音樂寶箱領取 +60 XP 與連勝火炬！
+            </p>
+          </div>
+
+          {rewards.canClaimDailyChest ? (
+            <button
+              type="button"
+              onClick={handleClaimDailyChest}
+              className="px-4 py-2 rounded-2xl bg-gradient-to-b from-[#fcd34d] via-[#f59e0b] to-[#d97706] text-[#0e132b] font-black text-xs sm:text-sm shadow-lg border-2 border-white animate-bounce active:scale-95"
+            >
+              🎁 開啟每日音樂寶箱 (+60 XP)
+            </button>
+          ) : rewards.dailyChestClaimed ? (
+            <span className="px-3.5 py-1.5 rounded-2xl bg-emerald-100 border border-emerald-400 text-emerald-900 text-xs font-black">
+              ✅ 今日音樂寶箱已領取
+            </span>
+          ) : (
+            <span className="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-black">
+              🎁 今日進度 {rewards.dailyCompletedCount} / 3
+            </span>
+          )}
+        </div>
+
+        {chestFeedback && (
+          <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-400 px-4 py-2.5 text-xs sm:text-sm font-black text-emerald-900 animate-fade-in">
+            {chestFeedback}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {rewards.dailyQuests.map((q) => {
+            const pct = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
+            return (
+              <div
+                key={q.id}
+                className={`rounded-2xl p-3.5 border-2 flex flex-col gap-2 transition ${
+                  q.completed
+                    ? 'bg-emerald-50/90 border-emerald-400 shadow-xs'
+                    : 'bg-white border-amber-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-black text-slate-900 flex items-center gap-1.5">
+                    <span className="text-lg">{q.icon}</span>
+                    <span>{q.title}</span>
+                  </span>
+                  <span
+                    className={`text-[11px] font-mono font-black px-2 py-0.5 rounded-full ${
+                      q.completed
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-amber-100 text-amber-900 border border-amber-300'
+                    }`}
+                  >
+                    {q.completed ? '✓ 已完成' : `+${q.xpReward} XP`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        q.completed
+                          ? 'bg-emerald-500'
+                          : 'bg-gradient-to-r from-amber-400 to-orange-500'
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="font-mono text-xs font-black text-slate-700">
+                    {Math.min(q.current, q.target)} / {q.target}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 3. 12-Trophy Honor Cabinet (12 座可累積點亮榮譽獎盃陳列櫃)                  */}
+      {/* ========================================================================= */}
+      <section className="rounded-3xl bg-[#0e132b]/90 border-2 border-[#e6c27a]/50 p-4 md:p-5 shadow-xl text-left text-[#fffbf2] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base md:text-lg font-black text-[#fde68a] flex items-center gap-2">
+              <span>🏆</span>
+              <span>12 座小小音樂家榮譽獎盃陳列櫃</span>
+            </h2>
+            <p className="text-xs font-bold text-[#fffbf2]/75">
+              挑戰 80 首名曲與和弦、累積連擊與連勝，點亮每一座閃耀金盃！
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-[#171e42] border border-[#e6c27a]/50 text-xs font-mono font-black text-[#fde68a]">
+            已點亮 {rewards.unlockedTrophyCount} / {rewards.totalTrophyCount} 座
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {rewards.trophies.map((trophy) => {
+            const pct = Math.min(100, Math.round((trophy.current / Math.max(1, trophy.target)) * 100));
+            return (
+              <div
+                key={trophy.id}
+                onClick={() => {
+                  if (trophy.unlocked) {
+                    triggerFireworks(true);
+                  } else {
+                    pianoSynth.playGentlePrompt();
+                  }
+                }}
+                className={`rounded-2xl p-3.5 border-2 flex flex-col justify-between gap-2 cursor-pointer transition hover:scale-[1.02] active:scale-[0.99] ${
+                  trophy.unlocked
+                    ? 'bg-gradient-to-b from-[#fef3c7] via-[#fffdf7] to-[#fde68a]/70 border-[#f59e0b] text-slate-900 shadow-[0_0_22px_rgba(251,191,36,0.3)]'
+                    : 'bg-[#171e42]/85 border-[#e6c27a]/25 text-[#fffbf2]/85'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className={`w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${
+                      trophy.unlocked
+                        ? 'bg-gradient-to-br from-amber-300 to-orange-500 shadow-md border-2 border-white'
+                        : 'bg-[#0e132b] border border-white/15 opacity-60 grayscale'
+                    }`}
+                  >
+                    {trophy.icon}
+                  </span>
+                  <span
+                    className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                      trophy.unlocked
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-white/10 text-white/70 font-mono'
+                    }`}
+                  >
+                    {trophy.unlocked
+                      ? '✨ 已點亮'
+                      : `${Math.min(trophy.current, trophy.target)}/${trophy.target}`}
+                  </span>
+                </div>
+
+                <div>
+                  <h3
+                    className={`text-xs sm:text-sm font-black leading-tight ${
+                      trophy.unlocked ? 'text-amber-950' : 'text-[#fde68a]/90'
+                    }`}
+                  >
+                    {trophy.title}
+                  </h3>
+                  <p
+                    className={`text-[11px] font-bold mt-0.5 leading-snug ${
+                      trophy.unlocked ? 'text-slate-700' : 'text-[#fffbf2]/65'
+                    }`}
+                  >
+                    {trophy.description}
+                  </p>
+                </div>
+
+                {/* Progress Bar */}
+                <div
+                  className={`h-2 rounded-full overflow-hidden ${
+                    trophy.unlocked ? 'bg-amber-200/80' : 'bg-[#0e132b]'
+                  }`}
+                >
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      trophy.unlocked
+                        ? 'bg-gradient-to-r from-emerald-500 to-amber-500'
+                        : 'bg-gradient-to-r from-amber-400/80 to-sky-400/80'
+                    }`}
+                    style={{ width: `${trophy.unlocked ? 100 : pct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Newly Unlocked Badge Celebratory Announcement Banner */}
       {hasNewBadgeAlert && (
         <div className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 border-3 border-white rounded-3xl p-4 md:p-5 shadow-xl text-slate-950 flex flex-wrap items-center justify-between gap-4 animate-bounce">
